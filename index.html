@@ -1,1983 +1,499 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Adze — math practice that gives hints, never answers. Kindergarten to Grade 8. No sign-in, nothing stored.">
-<title>Adze Practice</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Mono:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multz</title>
+<meta name="description" content="Multz: see how your child is doing in math. The grown-ups’ side of Adze.">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Multz">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
-  /* Layout: a real site — nav across the top, four pages, one of them the practice. */
-  :root {
-    --paper:   #EEF1F6;
-    --card:    #FFFFFF;
-    --ink:     #1F3864;
-    --ink-2:   #44546A;
-    --muted:   #76859B;
-    --blade:   #C8770A;
-    --blade-bg:#FDF4E6;
-    --blade-ln:#E6CFA6;
-    --line:    #D5DCE6;
-    --field:   #F7F9FC;
-    --ok:      #1F6B4A;
-    --ok-bg:   #E8F4ED;
-    --no:      #96361F;
-    --no-bg:   #FBECE8;
-
-    --display: "Bricolage Grotesque", ui-sans-serif, system-ui, sans-serif;
-    --body: "IBM Plex Sans", ui-sans-serif, system-ui, sans-serif;
-    --mono: "IBM Plex Mono", ui-monospace, "Courier New", monospace;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) {
-      color-scheme: dark;
-      --paper: #0F141C; --card: #171F2B; --ink: #CBD8EE; --ink-2: #93A2B8;
-      --muted: #6A7A90; --blade: #E9A443; --blade-bg: #231C11; --blade-ln: #4A3A1E;
-      --line: #28323F; --field: #111822;
-      --ok: #6FCB9F; --ok-bg: #11271E; --no: #E89175; --no-bg: #2A1711;
-    }
-  }
-  :root[data-theme="dark"] {
-    color-scheme: dark;
-    --paper: #0F141C; --card: #171F2B; --ink: #CBD8EE; --ink-2: #93A2B8;
-    --muted: #6A7A90; --blade: #E9A443; --blade-bg: #231C11; --blade-ln: #4A3A1E;
-    --line: #28323F; --field: #111822;
-    --ok: #6FCB9F; --ok-bg: #11271E; --no: #E89175; --no-bg: #2A1711;
-  }
-
-  * { box-sizing: border-box; }
-
-  body {
-    margin: 0; background: var(--paper); color: var(--ink-2);
-    font-family: var(--body); font-size: 16px; line-height: 1.55;
-    -webkit-font-smoothing: antialiased;
-  }
-
-  /* ---- site chrome ---- */
-  .bar { border-bottom: 1px solid var(--line); background: var(--card); }
-  .barin {
-    max-width: 760px; margin-inline: auto; padding-inline: 16px;
-    display: flex; align-items: center; gap: 12px; min-height: 60px; flex-wrap: wrap;
-  }
-  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; cursor: pointer; background: none; border: 0; padding: 6px 0; }
-  .logo svg { flex: none; }
-  .brand {
-    font-family: var(--display); font-weight: 800; font-size: 17px;
-    letter-spacing: .26em; text-indent: .26em; color: var(--ink);
-    border-bottom: 3px solid var(--blade); padding-bottom: 1px; line-height: 1.1;
-  }
-  nav { margin-left: auto; display: flex; gap: 2px; }
-  nav button {
-    font-family: var(--display); font-size: 14.5px; font-weight: 600;
-    background: none; border: 0; cursor: pointer; color: var(--muted);
-    padding: 8px 11px; border-radius: 4px;
-  }
-  nav button:hover { color: var(--ink); background: var(--field); }
-  nav button[aria-current="page"] { color: var(--ink); background: var(--field); }
-  nav button:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
-
-  .wrap { max-width: 760px; margin-inline: auto; padding-inline: 16px; padding-block: 34px 72px; }
-
-  h1 {
-    font-family: var(--display); font-weight: 800;
-    font-size: clamp(28px, 6.5vw, 42px); line-height: 1.1; letter-spacing: -.02em;
-    color: var(--ink); margin: 0 0 14px; text-wrap: balance;
-  }
-  h2 {
-    font-family: var(--display); font-weight: 800; font-size: 21px;
-    color: var(--ink); margin: 36px 0 12px;
-  }
-  .lede { font-size: 17.5px; margin: 0; max-width: 56ch; }
-  p { max-width: 62ch; }
-
-  .eyebrow { font-family: var(--display); font-size: 11.5px; font-weight: 600; letter-spacing: .18em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
-
-  .trust { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 6px; margin-top: 28px; overflow: hidden; }
-  .trust div { background: var(--card); padding: 14px 16px; font-size: 14.5px; }
-  .trust b { font-family: var(--display); color: var(--ink); font-weight: 600; display: block; margin-bottom: 1px; font-size: 14px; }
-
-  .how { display: grid; gap: 14px; margin-top: 6px; }
-  .how li { list-style: none; display: flex; gap: 13px; align-items: flex-start; }
-  .how .n {
-    flex: none; width: 27px; height: 27px; border-radius: 50%;
-    background: var(--ink); color: var(--card);
-    font-family: var(--display); font-weight: 800; font-size: 14px;
-    display: flex; align-items: center; justify-content: center;
-  }
-  .how p { margin: 1px 0 0; font-size: 15.5px; }
-  ol.how { padding: 0; margin: 0; }
-
-  .sample { margin-top: 16px; border: 1px solid var(--line); border-radius: 6px; background: var(--card); padding: 19px 18px 21px; }
-  .sample .tag { font-family: var(--display); font-size: 11.5px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 9px; }
-  .sample .q { font-family: var(--display); font-weight: 800; font-size: 18.5px; color: var(--ink); margin: 0 0 14px; line-height: 1.3; }
-  .sample .h { background: var(--blade-bg); border: 1px solid var(--blade-ln); border-radius: 5px; padding: 11px 13px; font-size: 14.5px; }
-  .sample .h + .h { margin-top: 8px; }
-  .sample .h b { font-family: var(--display); color: var(--blade); font-weight: 800; }
-  .sample .h.two b { color: var(--ink); }
-  .sample .after { margin: 14px 0 0; font-size: 14.5px; color: var(--muted); }
-
-  .cta { margin-top: 32px; }
-  button.start {
-    font-family: var(--display); font-size: 18px; font-weight: 800;
-    padding: 15px 30px; border-radius: 5px; cursor: pointer;
-    background: var(--ink); color: var(--card); border: 1px solid var(--ink);
-  }
-  button.start:hover { opacity: .9; }
-  button.start:focus-visible { outline: 2px solid var(--blade); outline-offset: 3px; }
-  .cta p { margin: 11px 0 0; font-size: 14px; color: var(--muted); }
-
-  /* ---- picker ---- */
-  .field { margin-top: 30px; }
-  .field h3 { font-family: var(--display); font-size: 16px; font-weight: 800; color: var(--ink); margin: 0 0 4px; }
-  .field .sub { margin: 0 0 13px; font-size: 14.5px; color: var(--muted); }
-  .opts { display: flex; gap: 8px; flex-wrap: wrap; }
-  button.opt {
-    font-family: var(--display); font-size: 14.5px; font-weight: 600;
-    padding: 10px 16px; border-radius: 999px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink-2);
-    display: inline-flex; align-items: center; gap: 7px;
-  }
-  button.opt:hover { border-color: var(--muted); }
-  button.opt[aria-pressed="true"] { background: var(--ink); color: var(--card); border-color: var(--ink); }
-  button.opt:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
-  button.opt .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--blade); flex: none; }
-  button.opt[aria-pressed="true"] .dot { background: var(--card); }
-  input.pfind {
-    width: 100%; box-sizing: border-box; margin: 0 0 11px;
-    font-family: var(--body); font-size: 15.5px; color: var(--ink);
-    background: var(--card); border: 1.5px solid var(--line);
-    border-radius: 9px; padding: 10px 12px;
-  }
-  input.pfind:focus-visible { outline: 2px solid var(--blade); outline-offset: 1px; border-color: var(--muted); }
-  .opts.scroll { max-height: 262px; overflow-y: auto; padding: 2px; align-content: flex-start; }
-  .nohits { margin: 2px 0 0; font-size: 14.5px; color: var(--muted); }
-  .status {
-    display: flex; gap: 9px; align-items: flex-start;
-    border: 1.5px solid var(--line); border-radius: 10px;
-    padding: 11px 13px; margin: 0 0 18px;
-    font-size: 14px; line-height: 1.5; color: var(--muted);
-  }
-  .status .tag {
-    flex: none; font-family: var(--mono); font-size: 11px; font-weight: 600;
-    letter-spacing: .06em; text-transform: uppercase;
-    border-radius: 5px; padding: 3px 6px; margin-top: 1px;
-  }
-  .status.ok .tag { background: var(--blade); color: #fff; }
-  .status.draft .tag { background: var(--muted); color: #fff; }
-  .status b { color: var(--ink); }
-  .small { font-size: 14px; color: var(--muted); line-height: 1.6; }
-  .learn { margin: -14px 0 18px; font-size: 14px; color: var(--muted); line-height: 1.55; }
-  .learn b { color: var(--ink); }
-  .finish { border: 1.5px solid var(--line); border-radius: 10px; padding: 16px 16px 6px; margin: 4px 0 20px; }
-  .finish p { margin: 0 0 10px; font-size: 16px; line-height: 1.6; }
-  .finish b { color: var(--ink); }
-  .finish .gone { font-size: 14px; color: var(--muted); }
-  .art { margin: 15px 0 20px; }
-  .art svg { width: 100%; max-width: 400px; height: auto; display: block; }
-  .art .ln { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; }
-  .art .faint { fill: none; stroke: var(--line); stroke-width: 2; }
-  .art .d { fill: var(--blade); }
-  .art .dq { fill: none; stroke: var(--muted); stroke-width: 2; stroke-dasharray: 4 4; }
-  .art .lbl { fill: var(--muted); font-family: var(--mono); font-size: 13px; }
-  .art .cap { fill: var(--ink); font-family: var(--body); font-size: 14px; font-weight: 700; }
-
-  .notyet { margin-top: 24px; background: var(--blade-bg); border: 1px solid var(--blade-ln); border-radius: 5px; padding: 15px 16px; font-size: 15px; }
-  .notyet b { font-family: var(--display); color: var(--ink); font-weight: 800; display: block; margin-bottom: 5px; }
-
-  /* ---- practice ---- */
-  .dots { display: flex; gap: 8px; margin-bottom: 18px; }
-  .dot { flex: 1; height: 5px; border-radius: 3px; background: var(--line); border: none; padding: 0; cursor: pointer; }
-  .dot[aria-current="true"] { background: var(--blade); }
-  .dot.done { background: var(--ink); }
-  .dot:focus-visible { outline: 2px solid var(--blade); outline-offset: 3px; }
-
-  .card { background: var(--card); border: 1px solid var(--line); border-radius: 6px; padding: 20px 18px 24px; }
-  .qnum { font-family: var(--display); font-size: 12px; font-weight: 600; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 6px; }
-  .card h1 { font-size: clamp(21px, 5vw, 27px); margin-bottom: 4px; }
-  .goal { margin: 0 0 22px; font-size: 14.5px; color: var(--muted); }
-
-  .step { margin-top: 26px; }
-  .step:first-of-type { margin-top: 20px; }
-  .steplabel { font-family: var(--display); font-weight: 600; font-size: 15px; color: var(--ink); margin: 0 0 3px; }
-  .steplabel b { color: var(--blade); font-weight: 800; }
-
-  .exprbox input {
-    width: 100%; font-family: var(--mono); font-size: 19px; font-weight: 600;
-    padding: 13px 14px; border: 2px solid var(--ink); border-radius: 4px;
-    background: var(--field); color: var(--ink); min-width: 0;
-  }
-  .exprbox input:focus { outline: 2px solid var(--blade); outline-offset: 1px; }
-  .exprbox textarea {
-    width: 100%; font-family: var(--body); font-size: 16.5px; line-height: 1.5;
-    padding: 13px 14px; border: 2px solid var(--ink); border-radius: 4px;
-    background: var(--field); color: var(--ink); resize: vertical; min-height: 110px;
-  }
-  .exprbox textarea:focus { outline: 2px solid var(--blade); outline-offset: 1px; }
-  .keys { display: flex; gap: 7px; margin-top: 9px; flex-wrap: wrap; }
-  button.key {
-    font-family: var(--mono); font-size: 17px; font-weight: 600;
-    width: 46px; height: 42px; border-radius: 4px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--field); color: var(--ink);
-  }
-  button.key:hover { border-color: var(--muted); }
-  button.key:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
-
-  .choices { display: grid; gap: 10px; margin-top: 6px; }
-  button.choice {
-    display: block; width: 100%; text-align: left; cursor: pointer;
-    font-family: var(--body); font-size: 15.5px; line-height: 1.5; color: var(--ink-2);
-    background: var(--field); border: 1px solid var(--line); border-radius: 5px; padding: 13px 15px;
-  }
-  button.choice:hover { border-color: var(--muted); }
-  button.choice:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
-  button.choice[aria-pressed="true"] { border-color: var(--ink); border-width: 2px; padding: 12px 14px; background: var(--card); color: var(--ink); font-weight: 500; }
-
-  .row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 22px; }
-  button.btn {
-    font-family: var(--display); font-size: 15px; font-weight: 600;
-    padding: 11px 18px; border-radius: 4px; cursor: pointer;
-    border: 1px solid var(--line); background: var(--card); color: var(--ink);
-  }
-  button.btn:hover { border-color: var(--muted); }
-  button.btn:focus-visible { outline: 2px solid var(--blade); outline-offset: 2px; }
-  button.primary { background: var(--ink); color: var(--card); border-color: var(--ink); }
-  button.primary:hover { opacity: .9; }
-  button.hint { border-color: var(--blade-ln); background: var(--blade-bg); color: var(--blade); }
-  button.btn[disabled] { opacity: .4; cursor: default; }
-
-  .hintbox { margin-top: 14px; background: var(--blade-bg); border: 1px solid var(--blade-ln); border-radius: 5px; padding: 13px 15px; font-size: 15px; color: var(--ink-2); }
-  .hintbox b { font-family: var(--display); color: var(--blade); font-weight: 800; }
-  .hintbox .deep { margin-top: 10px; padding-top: 10px; border-top: 1px dashed var(--blade-ln); }
-  .hintbox .deep b { color: var(--ink); }
-
-  .verdict { margin-top: 18px; border-radius: 5px; padding: 15px 16px; font-size: 15.5px; }
-  .verdict h3 { font-family: var(--display); font-size: 17px; margin: 0 0 6px; font-weight: 800; }
-  .verdict.good { background: var(--ok-bg); border: 1px solid var(--ok); color: var(--ink-2); }
-  .verdict.good h3 { color: var(--ok); }
-  .verdict.bad { background: var(--no-bg); border: 1px solid var(--no); color: var(--ink-2); }
-  .verdict.bad h3 { color: var(--no); }
-  .verdict p { margin: 0; }
-  .verdict p + p { margin-top: 8px; }
-  .selftest { list-style: none; margin: 10px 0 0; padding: 0; }
-  .selftest li { position: relative; padding-left: 28px; margin-bottom: 9px; }
-  .selftest li::before { content: ""; position: absolute; left: 0; top: 3px; width: 17px; height: 17px; border: 2px solid var(--ink); border-radius: 3px; }
-  .model { margin-top: 14px; padding: 12px 14px; border-left: 3px solid var(--blade); background: var(--field); font-size: 15px; }
-  .model b { font-family: var(--display); color: var(--ink); font-weight: 600; display: block; margin-bottom: 4px; }
-
-  .integrity { margin-top: 30px; border: 1px solid var(--blade-ln); background: var(--blade-bg); border-radius: 5px; padding: 13px 15px; font-size: 13.5px; }
-  .integrity b { font-family: var(--display); color: var(--ink); }
-
-  .foot { border-top: 1px solid var(--line); margin-top: 48px; }
-  .footin { max-width: 760px; margin-inline: auto; padding-inline: 16px; padding-block: 24px 44px; font-size: 13px; color: var(--muted); }
-  .footin p { margin: 0 0 8px; max-width: 64ch; }
-  .footin strong { color: var(--ink-2); }
-
-  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+/* VOICE: calm, practical, a tool a busy parent or teacher opens for two minutes.
+   IDEA: a teacher's grade book and a fridge chart, in Adze's colours.
+   PICTURE: the working roster and the review list are the picture.
+   COLOUR and TYPE: Adze navy ink, amber blade, green for grown-up help; Bricolage titles, Plex body.
+   LAYOUT: one column on phones; roster beside detail from 900px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF1F6,#0F141C);--card:light-dark(#fff,#171F2B);--ink:light-dark(#1F3864,#CBD8EE);--ink2:light-dark(#44546A,#93A2B8);
+  --muted:light-dark(#68778C,#7D8CA2);--line:light-dark(#D5DCE6,#28323F);--field:light-dark(#F7F9FC,#111822);
+  --blade:light-dark(#B86C06,#E9A443);--blade-bg:light-dark(#FDF4E6,#231C11);--blade-ln:light-dark(#E6CFA6,#4A3A1E);
+  --ok:light-dark(#1F6B4A,#6FCB9F);--ok-bg:light-dark(#E8F4ED,#11271E);--no:light-dark(#96361F,#E89175);--no-bg:light-dark(#FBECE8,#2A1711)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink2);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;font-weight:800}
+h2{font-size:21px;font-weight:800}h3{font-size:16px;font-weight:600}
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+.barin,.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(4vw,16px)}
+.barin{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}
+.brand{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:.24em;color:var(--ink);border-bottom:3px solid var(--blade);font-size:17px}
+.sub{color:var(--muted);font-size:14px}
+button.brand{background:none;border:0;border-bottom:3px solid var(--blade);padding:0;cursor:pointer}
+.nav{display:flex;gap:2px}.nav button{border:0;background:none;font:600 15px "IBM Plex Sans";color:var(--ink2);padding:8px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+.nav button[aria-current=page]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blade);text-decoration-thickness:3px;text-underline-offset:6px}
+.hero{display:grid;gap:24px;align-items:center}@media(min-width:860px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.login{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.login input:disabled,.login button:disabled{opacity:.55;cursor:not-allowed}
+.soon{background:var(--blade-bg);border:1px solid var(--blade-ln);border-radius:8px;padding:10px 12px;font-size:14.5px;margin-top:12px}.soon b{color:var(--ink)}
+.feat{display:grid;gap:16px;margin-top:30px}@media(min-width:760px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.feat .card p{margin:6px 0 0}
+.prose{max-width:68ch}.prose h2{margin-top:26px}.prose p{margin:8px 0 0}
+.integrity{margin-top:26px;border-left:3px solid var(--blade);background:var(--blade-bg);padding:12px 14px}.integrity b{color:var(--ink)}
+.roles{margin-left:auto;display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px}
+.roles button{border:0;background:none;font:600 15px "IBM Plex Sans";color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.roles button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pretend{background:var(--blade-bg);border-bottom:1px solid var(--blade-ln);font-size:14.5px}
+.pretend .wrap{padding-block:10px}.pretend b{color:var(--ink)}
+.wrap{padding-block:30px 70px}
+.lede{margin:8px 0 0;max-width:62ch}
+.grid{display:grid;gap:20px;margin-top:26px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kid{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}
+.kid[aria-current=true]{border-color:var(--ink);background:var(--card)}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 16px "Bricolage Grotesque";color:#fff;background:var(--ink)}
+.kid .nm{font-weight:600;color:var(--ink)}.kid .meta{font-size:13.5px;color:var(--muted)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.tag.on{background:var(--ok-bg);color:var(--ok)}.tag.off{background:var(--no-bg);color:var(--no)}.tag.wait{background:var(--blade-bg);color:var(--blade)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+button.btn{font:600 15px "IBM Plex Sans";min-height:44px;padding:9px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--muted)}button.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.small{min-height:36px;padding:5px 11px;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blade);outline-offset:2px}
+label{font-size:14px;font-weight:600;color:var(--ink)}
+input,select{font:16px "IBM Plex Sans";color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-top:12px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.pin{font-family:ui-monospace,monospace;font-weight:600;color:var(--ink);letter-spacing:.12em}
+.asg{border-top:1px solid var(--line);padding:14px 0}
+.asg:first-of-type{border-top:0}
+.asg .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.asg .top h3{flex:1 1 200px}
+.score{font:800 22px "Bricolage Grotesque";color:var(--ink);white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+ol.rev{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+ol.rev li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--field)}
+ol.rev li.miss{border-color:var(--no);background:var(--no-bg)}
+.mk{font-weight:700;margin-right:6px}.miss .mk{color:var(--no)}.hit .mk{color:var(--ok)}
+.help{margin-top:8px;border-left:3px solid var(--ok);padding:6px 10px;background:var(--ok-bg);font-size:14.5px}
+.help b{color:var(--ok)}
+.empty{color:var(--muted);font-size:15px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:13px;font-weight:700}
+.dot.y{background:var(--ok-bg);color:var(--ok)}.dot.n{background:var(--no-bg);color:var(--no)}.dot.h{box-shadow:0 0 0 2px var(--blade)}
+.scroll{overflow-x:auto}
+.msg{margin-top:10px;font-size:14.5px;color:var(--ok);font-weight:600;min-height:1.4em}
+.tag.late{background:var(--no-bg);color:var(--no)}.tag.due{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.wk{display:grid;gap:16px;margin-top:12px}@media(min-width:700px){.wk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wk h3{display:flex;gap:8px;align-items:baseline}.wk .n{font:800 22px "Bricolage Grotesque";color:var(--ink)}.wk .n.bad{color:var(--no)}
+ul.dl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}ul.dl li{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:15px}
+ul.dl li b{color:var(--ink)}ul.dl li .sub{margin-left:auto}
+.grp{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;background:var(--field)}
+.grp h3 b{color:var(--no)}.ticks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ticks label{display:flex;align-items:center;gap:6px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.ticks input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ink)}
+button.linkish{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+.consent input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.info{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--field)}
+.info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0 0}.info dt{font-weight:600;color:var(--ink)}.info dd{margin:0}
+.danger{border-color:var(--no)!important;color:var(--no)!important}button.dangerfill{background:var(--no);border-color:var(--no);color:var(--card)}
+.ask{margin-top:12px;border:1.5px solid var(--no);background:var(--no-bg);border-radius:8px;padding:12px 14px}.ask b{color:var(--no)}
+.notice{border-left:3px solid var(--ink);padding:4px 0 4px 18px}
+.foot{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:13.5px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--blade-bg)}}}
 </style>
-
-<div class="bar">
-  <div class="barin">
-    <button class="logo" id="homelink" aria-label="Adze, home">
-      <svg width="30" height="30" viewBox="0 0 48 48" aria-hidden="true">
-        <path d="M7 15 L26 15 L35 24 L35 41 L7 41 Z" fill="var(--ink)"></path>
-        <path d="M30 7 L41 7 L41 18 Z" fill="var(--blade)"></path>
-      </svg>
-      <span class="brand">ADZE</span>
-    </button>
-    <nav id="nav"></nav>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar"><div class="barin">
+  <button type="button" class="brand" id="nHome" aria-label="Multz home">MULTZ</button><span class="sub">for parents and teachers · goes with Adze</span>
+  <nav class="nav" aria-label="Pages"><button type="button" id="nHome2">Home</button><button type="button" id="nAbout">About</button><button type="button" id="nPriv">Privacy</button></nav>
+  <div class="roles" role="group" aria-label="Who is using this">
+    <button type="button" id="rParent" aria-pressed="true">Parent</button>
+    <button type="button" id="rTeacher" aria-pressed="false">Teacher</button>
   </div>
-</div>
+</div></div>
+<div class="pretend"><div class="wrap"><b>Practice version.</b> Every student here is made up, and so are their answers. Nothing is saved: reload the page and the practice students start over, and their made-up due dates move along with today’s date. No real child's information goes in here until a parent has checked the privacy rules with an expert.</div></div>
 
-<div class="wrap">
-
-  <!-- ======== HOME ======== -->
-  <div id="p-home">
-    <p class="eyebrow">Kindergarten to Grade 8 · Free</p>
-    <h1>Math practice that gives hints, never answers.</h1>
-    <p class="lede">When you get stuck, a hint tells you what to try next. It never tells you the answer — because the answer isn't the part that teaches you anything.</p>
-
-    <div class="trust">
-      <div><b>No account. Nothing saved.</b> Nobody signs up. Nothing you type is stored or sent anywhere.</div>
-      <div><b>We tell you how checked it is.</b> Every set says, above the question, whether a person has read it through or whether it's still a draft.</div>
-      <div><b>It matches your class.</b> You tell us what your class uses, and you get questions worked the same way.</div>
-    </div>
-
-    <h2>How it works</h2>
-    <ol class="how">
-      <li><span class="n">1</span><p>Tell us your grade and what your class uses for math. No name, no email.</p></li>
-      <li><span class="n">2</span><p>Work through the questions on your own.</p></li>
-      <li><span class="n">3</span><p>Stuck? Tap for a hint. Still stuck? Tap again for a deeper one.</p></li>
-      <li><span class="n">4</span><p>Check your answer. If it's wrong, we show you <em>where</em> — not just that it is.</p></li>
-    </ol>
-
-    <h2>One of the questions, with its hints</h2>
-    <div class="sample">
-      <p class="tag">Grade 5 · Expressions</p>
-      <p class="q">Without working either one out: is 6 × (45 + 12) greater than, less than, or equal to 45 + 12?</p>
-      <div class="h"><b>Hint.</b> You do not need to know what 45 + 12 is. Think about what the 6 is doing to it.</div>
-      <div class="h two"><b>Still stuck?</b> Call (45 + 12) one bunch. The right side is one bunch. How many bunches is the left side?</div>
-      <p class="after">Neither hint gives the answer. That's the whole design.</p>
-    </div>
-
-    <div class="cta">
-      <button class="start" id="toSetup">Find my questions</button>
-      <p>Free · no sign-up · takes about <span class="qmins">15</span> minutes</p>
-    </div>
-  </div>
-
-  <!-- ======== SET UP ======== -->
-  <div id="p-setup" hidden>
-    <p class="eyebrow">Step 1 of 1</p>
-    <h1>Find your questions</h1>
-    <p class="lede">Grade, then your math program. We use this to pick questions worked the way your class works them — nothing else. Your answers stay on this page and are gone when you close it.</p>
-
-    <div class="field">
-      <h3>What grade are you in?</h3>
-      <p class="sub">Kindergarten through Grade 8. Every grade has questions.</p>
-      <div class="opts" id="optGrade"></div>
-    </div>
-
-    <div class="field">
-      <h3>What does your class use for math?</h3>
-      <p class="sub">Start typing to find yours. Every one of these works — the book changes the order and the wording, not the maths.</p>
-      <input class="pfind" id="progFind" type="search" autocomplete="off" spellcheck="false" placeholder="Type a name — e.g. Eureka, i-Ready, enVision" aria-label="Find your math program">
-      <div class="opts scroll" id="optProg"></div>
-      <p class="nohits" id="progNone" hidden>No program by that name on the list. Pick <b>Something else</b> at the bottom and tell us what it is.</p>
-    </div>
-
-    <div class="field" id="fieldSet" hidden>
-      <h3>Which set?</h3>
-      <p class="sub">This grade has more than one. A dot means a person has checked it.</p>
-      <div class="opts" id="optSet"></div>
-    </div>
-
-    <div id="matched">
-      <div class="cta">
-        <button class="start" id="toPractice">Start practising</button>
-        <p><span class="qnum-n">5</span> questions · about <span class="qmins">15</span> minutes</p>
-      </div>
-    </div>
-
-    <div id="unmatched" hidden>
-      <div class="notyet">
-        <b>Nothing here yet for that one.</b>
-        Every grade from Kindergarten to Grade 8 has a set, so this message shouldn't appear. If you're seeing it, something is broken — and that's worth telling us.
-      </div>
-    </div>
-  </div>
-
-  <!-- ======== PRACTICE ======== -->
-  <div id="p-practice" hidden>
-    <div id="statusBar"></div>
-    <div class="dots" id="dots" role="tablist" aria-label="Questions"></div>
-    <div class="card" id="card"></div>
-    <div class="integrity">
-      <b>Adze is for learning and practice.</b> Use it to understand how something works, and to check your own work. Do not use it during a test. Do not hand in work you did not do yourself.
-    </div>
-  </div>
-
-  <!-- ======== ABOUT ======== -->
-  <div id="p-about" hidden>
-    <p class="eyebrow">About</p>
-    <h1>Who makes this</h1>
-    <p class="lede">Adze is a small company run by a Grade 5 student, with a parent handling everything that needs a grown-up.</p>
-
-    <h2>Why it exists</h2>
-    <p>Free worksheets have mistakes in them. There are apps that will photograph your homework and hand you the answer, which finishes the work and teaches you nothing. And most practice material teaches a different method than your class does, which makes you think you're wrong when you aren't.</p>
-    <p>So: questions worked the way your class works them, hints that refuse to finish the problem for you, and a page that tells you the truth about how carefully each set has been checked.</p>
-
-    <h2>What we collect</h2>
-    <p><strong>Nothing.</strong> There is no account and no database. Nothing you type is stored, sent anywhere, or readable by anyone — including us. The grade and program you pick are held in the page while you're on it and never leave your device. Close the tab and all of it is gone. We don't ask for your name, your email or your school, and we never will.</p>
-    <p class="small">One thing worth saying plainly, because "we send nothing" should mean it: this page loads its lettering from Google Fonts, so your browser does make one request to Google for those font files — the same as on most websites. Nothing about you or your answers goes with it, and there is no tracking script, no analytics and no advertising pixel anywhere on this site. If we ever drop that font request, this paragraph goes with it.</p>
-
-    <h2>How the questions get made</h2>
-    <ol class="how">
-      <li><span class="n">1</span><p>Drafted with AI assistance.</p></li>
-      <li><span class="n">2</span><p>Every number in every answer recomputed by a script, so the arithmetic is right.</p></li>
-      <li><span class="n">3</span><p>Checked against how the skill is actually taught in a real classroom.</p></li>
-      <li><span class="n">4</span><p>Every answer solved again, by hand, by a person — and every hint read by someone other than whoever wrote it, to make sure it doesn't give the answer away.</p></li>
-    </ol>
-    <p>Steps 1 and 2 are done for every set on this site. Steps 3 and 4 take a person, and a person is slower than a script. A set that has been all the way through is marked <strong>Checked</strong>. A set that has only been through steps 1 and 2 is marked <strong>Draft</strong>, and says so above the question — not in small print at the bottom.</p>
-
-    <h2>Why the same set covers every program</h2>
-    <p>You pick your math program so we can use your class's words and order. But a Grade 3 multiplication is the same multiplication whether your book says enVision or Go Math — the standards don't change, the book does. So each grade has one set, and it works for every program on the list. There are 567 ways to fill in that picker. Telling you we had 567 different sets would be a lie, and you'd find out the moment you clicked.</p>
-
-    <h2>Where it's up to</h2>
-    <p>Nine sets, one for each grade from Kindergarten to Grade 8 — 45 questions. <strong>One of them is Checked:</strong> Grade 5, expressions. The other eight are Drafts.</p>
-    <p>All 45 questions have been read three times by people who didn't write them. They found <strong>no wrong answers</strong> — and twenty problems in the wording: hints that gave too much away, and two that pointed at the wrong answer. Those are fixed. It's worth knowing that the mistakes here have never been in the math; they've been in how things were explained.</p>
-    <p><strong>No student has used this yet.</strong> If something in it is wrong or confusing, that's the single most useful thing you could tell us, and it will get fixed.</p>
-    <p>The Kindergarten and Grade 1 sets now have pictures — counters, a number line, a ten-frame, birds on a fence. Every picture shows the situation and none of them shows the answer, so a child still has to count. But those two sets are still written in sentences, and most children that age can't read them alone. They say so above the question: <strong>sit with them and read it out loud.</strong> Audio would fix that properly, and it isn't built yet.</p>
-
-    <div class="integrity">
-      <b>Adze is for learning and practice.</b> Use it to understand how something works, and to check your own work. Do not use it during a test. Do not hand in work you did not do yourself.
-    </div>
-  </div>
-
-</div>
-
-<div class="foot">
-  <div class="footin">
-    <p><strong>Adze</strong> · math practice, Kindergarten to Grade 8 · free · no sign-up</p>
-    <p>Nothing you type is stored or sent anywhere. We collect no personal information from anyone. Drafted with AI assistance; each set says on the page how far its checking has got.</p>
-    <p>Version 0.5, October 2026.</p>
-  </div>
-</div>
+<main class="wrap" id="app"></main>
+<p class="foot">Multz · practice version 0.4 · December 2026 · made-up students only · <button type="button" id="fPriv" class="linkish">Privacy notice</button></p>
 
 <script>
-  var PACKS = [
-    {
-      name: 'Counting and comparing',
-      grade: 0,
-      reviewed: false,
-      readaloud: true,
-      goal: 'I can count, say which number comes next, tell which group has more, and put small numbers together or take them away.',
-      qs: [
-        { kind: 'choice',
-          title: 'Sam has 7 stickers. Mia has 4 stickers. Who has more?',
-          art: 'stickers',
-          note: 'Think about counting.',
-          options: ['Sam', 'Mia', 'They have the same'],
-          correct: 0,
-          hint: 'Start at 4 and count up. Do you have to keep going to reach 7?',
-          deep: 'Put 7 things in a row. Put 4 things in a row under it. The longer row has more.',
-          why: '7 comes after 4 when you count, so 7 is more. Sam has more.' },
-        { kind: 'choice',
-          title: 'What number comes right after 8?',
-          art: 'after8',
-          note: 'Say the counting words out loud if it helps.',
-          options: ['7', '9', '10'],
-          correct: 1,
-          hint: 'Counting words go in the same order every time. Where does 8 sit in that order?',
-          deep: 'Start at one and count all the way up out loud. Do not stop at 8 — say one more word after it.',
-          why: 'Counting goes 8, then 9. So 9 comes right after 8.' },
-        { kind: 'choice',
-          title: 'There are 5 birds on a fence. 2 fly away. How many are left?',
-          art: 'birds',
-          note: 'You can count backwards.',
-          options: ['3', '4', '7'],
-          correct: 0,
-          hint: 'Say 5 out loud. Now say the two numbers that come just before it.',
-          deep: 'Hold up 5 fingers. Fold one down, then fold one more down. Count the fingers still standing.',
-          why: '5 take away 2 is 3. Counting back two steps from 5 lands on 3.' },
-        { kind: 'expr',
-          title: 'Write the number that is one more than 6.',
-          art: 'onemore6',
-          note: 'Just the number.',
-          accept: ['7', 'seven'],
-          shown: '7',
-          hint: 'One more means one step forward when you count.',
-          deep: 'Count: six, then what comes next?',
-          why: 'One more than 6 is 7, because 7 comes right after 6.' },
-        { kind: 'open',
-          title: 'Now tell your own story about 3 + 2.',
-          art: 'threetwo',
-          note: 'Say it out loud. Ask a grown-up to read this part with you.',
-          hint: 'Start with 3 of something. Toys, grapes, dogs — anything you can count.',
-          deep: 'Then 2 more come along. Your story asks how many there are now.',
-          tests: [
-            'Does my story start with 3?',
-            'Do 2 more come along?',
-            'Is the answer 5?'
-          ],
-          model: 'I had 3 grapes. My sister gave me 2 more grapes. How many grapes do I have now?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Shapes and sorting',
-      grade: 0,
-      reviewed: false,
-      readaloud: true,
-      goal: 'I can name flat shapes, count their sides, and say which one is different.',
-      qs: [
-        { kind: 'choice',
-          title: 'Which shape has 3 sides?',
-          note: 'Count the straight edges.',
-          art: 'shapes3',
-          options: ['Triangle', 'Square', 'Circle'],
-          correct: 0,
-          hint: 'Put your finger on each straight edge and count as you go.',
-          deep: 'One of these has no straight edges at all. Count the edges on the other two.',
-          why: 'A triangle has 3 sides. A square has 4. A circle has none \u2014 it is curved the whole way round.' },
-        { kind: 'choice',
-          title: 'How many sides does a square have?',
-          note: 'Go around it once.',
-          art: 'square4',
-          options: ['3', '4', '5'],
-          correct: 1,
-          hint: 'Start at one corner and count each straight edge until you get back.',
-          deep: 'Do not count a side twice. Stop when you reach the corner you started from.',
-          why: 'A square has 4 sides, and all 4 are the same length.' },
-        { kind: 'choice',
-          title: 'Which one does NOT have straight sides?',
-          note: 'One of these is different.',
-          art: 'shapes3',
-          options: ['Rectangle', 'Circle', 'Triangle'],
-          correct: 1,
-          hint: 'Trace each shape with your finger. On one of them your finger never turns a corner.',
-          deep: 'A straight side has two ends. One of these shapes has no ends anywhere.',
-          why: 'A circle is curved all the way round, so it has no straight sides. The other two are made of straight lines.' },
-        { kind: 'expr',
-          title: 'How many corners does a triangle have? Write the number.',
-          note: 'Just the number.',
-          art: 'tri3',
-          accept: ['3', 'three'],
-          shown: '3',
-          hint: 'A corner is a place where two straight sides meet.',
-          deep: 'Put your finger on each place where two edges touch, and count those places.',
-          why: 'A triangle has 3 corners \u2014 one for each pair of sides that meet.' },
-        { kind: 'open',
-          title: 'Find a shape in your room and tell someone about it.',
-          note: 'Say it out loud. Ask a grown-up to read this part with you.',
-          hint: 'Look at a window, a door, a plate, a book.',
-          deep: 'Say what shape it is, then count its sides out loud.',
-          tests: ['Did I say what shape it is?', 'Did I count its sides?', 'Did I point at it?'],
-          model: 'The window is a rectangle. It has 4 sides. Two are long and two are short.',
-          why: 'Mine is not better than yours. If you named the shape and counted its sides, it works.' }
-      ]
-    },
-    {
-      name: 'Adding and subtracting to 20',
-      grade: 1,
-      reviewed: false,
-      readaloud: true,
-      goal: 'I can add and subtract within 20, and say how I worked it out.',
-      qs: [
-        { kind: 'expr',
-          title: 'Write what 8 + 5 equals.',
-          art: 'tenframe8',
-          note: 'Just the number.',
-          accept: ['13', 'thirteen'],
-          shown: '13',
-          hint: 'Try making 10 first. How many more does 8 need to become 10?',
-          deep: '8 + 2 makes 10. You used 2 of the 5, so some of the 5 is still left over. How much?',
-          why: '8 + 2 = 10, and 3 of the 5 are left, so 10 + 3 = 13. Making 10 first makes it easier.' },
-        { kind: 'choice',
-          title: 'Which one equals 14?',
-          note: 'Only one of them does.',
-          options: ['9 + 5', '9 + 4', '6 + 7'],
-          correct: 0,
-          hint: 'Try making 10 with the 9. How many more does 9 need?',
-          deep: '9 needs 1 more to be 10. Take that 1 from the other number and see what is left.',
-          why: '9 + 1 = 10, with 4 left over, so 9 + 5 = 14. The other two both make 13.' },
-        { kind: 'choice',
-          title: 'What is 15 − 7?',
-          art: 'numline15',
-          note: 'You can count up instead of back.',
-          options: ['8', '7', '9'],
-          correct: 0,
-          hint: 'How far is it from 7 up to 10? Then how far from 10 up to 15?',
-          deep: '7 up to 10 is one jump. 10 up to 15 is another jump. Add your two jumps together.',
-          why: '7 to 10 is 3, and 10 to 15 is 5. 3 + 5 = 8, so 15 − 7 = 8.' },
-        { kind: 'choice',
-          title: 'Tom had some marbles. He got 6 more. Now he has 13. How many did he start with?',
-          art: 'bar13',
-          note: 'The missing number is the one he started with.',
-          options: ['7', '19', '6'],
-          correct: 0,
-          hint: 'He ended at 13. Going back 6 undoes the 6 he was given.',
-          deep: 'Another way to ask it: what number plus 6 makes 13?',
-          why: '7 + 6 = 13, so he started with 7. If you add the 6 instead of taking it away you get 19 — but he only ended up with 13, so 19 is too many.' },
-        { kind: 'open',
-          title: 'Now write your own story for 9 + 4.',
-          art: 'ninefour',
-          note: 'There is no one right answer. You check this one — ask a grown-up to read this part with you if you need to.',
-          hint: 'Begin with 9 of something you can count.',
-          deep: 'Then 4 more arrive. Your story asks how many there are altogether.',
-          tests: [
-            'Does my story start with 9 of something?',
-            'Does it add 4 more of the same thing?',
-            'If I solved my own story, would I get 13?'
-          ],
-          model: 'I had 9 crayons. My friend gave me 4 more. How many crayons do I have?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Tens and ones',
-      grade: 1,
-      reviewed: false,
-      readaloud: true,
-      goal: 'I can see a two-digit number as tens and ones, and say which of two numbers is bigger.',
-      qs: [
-        { kind: 'choice',
-          title: 'In the number 47, what does the 4 mean?',
-          note: 'Look at where the 4 is sitting.',
-          art: 'tensones47',
-          options: ['4 ones', '4 tens', '4 hundreds'],
-          correct: 1,
-          hint: 'The digit on its own does not tell you how much. Its place does.',
-          deep: 'Starting from the right, name the places out loud: ones, then the next one. Which does the 4 land on?',
-          why: 'The 4 sits in the tens place, so it means 4 tens \u2014 that is 40. The 7 is 7 ones.' },
-        { kind: 'expr',
-          title: 'Write the number that is 10 more than 32.',
-          note: 'Just the number.',
-          accept: ['42', 'fortytwo', 'forty-two'],
-          shown: '42',
-          hint: 'Adding ten changes only one of the two digits.',
-          deep: 'The ones stay exactly the same. Count up by one more ten.',
-          why: '32 is 3 tens and 2 ones. One more ten makes 4 tens and 2 ones, which is 42.' },
-        { kind: 'choice',
-          title: 'Which is bigger: 58 or 85?',
-          note: 'Both use the same two digits.',
-          options: ['58', '85', 'They are the same'],
-          correct: 1,
-          hint: 'Compare the tens before you look at the ones.',
-          deep: 'One has 5 tens. The other has 8 tens. Which is more tens?',
-          why: '85 has 8 tens and 58 has 5 tens. More tens wins, so 85 is bigger \u2014 even though both use a 5 and an 8.' },
-        { kind: 'choice',
-          title: 'What is 40 + 7?',
-          note: 'Think tens and ones.',
-          options: ['407', '11', '47'],
-          correct: 2,
-          hint: 'You have some tens and some ones. They go in different places.',
-          deep: 'Write the tens digit, then write the ones digit right next to it.',
-          why: '40 + 7 = 47. Writing 407 would be four hundred and seven, which is far too big.' },
-        { kind: 'open',
-          title: 'Pick your own number between 20 and 30, and say its tens and ones.',
-          note: 'Say it out loud. Ask a grown-up to read this part with you.',
-          hint: 'Every number between 20 and 30 has the same number of tens.',
-          deep: 'Say the number, then say how many tens and how many ones.',
-          tests: ['Is my number between 20 and 30?', 'Did I say how many tens?', 'Did I say how many ones?'],
-          model: '26 has 2 tens and 6 ones.',
-          why: 'Mine is not better than yours. If your number is in range and you named both parts, it works.' }
-      ]
-    },
-    {
-      name: 'Place value to 1,000',
-      grade: 2,
-      reviewed: false,
-      goal: 'I can read a three-digit number and add and subtract with hundreds, tens and ones.',
-      qs: [
-        { kind: 'choice',
-          title: 'In the number 472, what does the 4 mean?',
-          note: 'Think about where the 4 is sitting.',
-          options: ['4 ones', '4 tens', '4 hundreds'],
-          correct: 2,
-          hint: 'The 4 on its own does not tell you how much. Where it sits does.',
-          deep: 'Point at the digit on the far right and name its place. Move left one digit at a time, naming each place, until you land on the 4.',
-          why: 'The 4 is in the hundreds place, so it means 4 hundreds — that is 400.' },
-        { kind: 'expr',
-          title: 'Write what 300 + 60 + 8 equals.',
-          note: 'Just the number.',
-          accept: ['368', 'threehundredsixtyeight', 'threehundredandsixtyeight'],
-          shown: '368',
-          hint: 'Each piece belongs to a different place: hundreds, tens, ones.',
-          deep: 'Which piece is the hundreds? Which is the tens? Which is the ones? Write one digit for each, starting with the biggest.',
-          why: '300 + 60 + 8 = 368. Each piece slots straight into its own place.' },
-        { kind: 'choice',
-          title: 'Which number is greater: 519 or 591?',
-          note: 'Do not work out the difference. Just compare.',
-          options: ['519', '591', 'They are equal'],
-          correct: 1,
-          hint: 'Start at the biggest place and compare. Do the hundreds settle it?',
-          deep: 'Both have 5 hundreds, so the hundreds tie. Move along to the next place.',
-          why: 'The hundreds tie at 5. In the tens, 1 against 9 — nine tens is more, so 591 is greater.' },
-        { kind: 'choice',
-          title: 'What is 245 + 130?',
-          note: 'Add one place at a time.',
-          options: ['375', '365', '385'],
-          correct: 0,
-          hint: 'Add the hundreds, then the tens, then the ones. Keep them separate.',
-          deep: '200 + 100 for the hundreds. 40 + 30 for the tens. 5 + 0 for the ones.',
-          why: '300 + 70 + 5 = 375. No place needed regrouping, so nothing carried over.' },
-        { kind: 'open',
-          title: 'Now write your own story for 400 + 25.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Start with 400 of something. Books, seats, stickers.',
-          deep: 'Then 25 more join them. Your story asks how many there are now.',
-          tests: [
-            'Does my story start with 400 of something?',
-            'Does it put 25 more together with them?',
-            'If I solved my own story, would I get 425?'
-          ],
-          model: 'A library had 400 books. It bought 25 more. How many books does it have now?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Two-step problems',
-      grade: 2,
-      reviewed: false,
-      goal: 'I can solve a word problem that needs two steps, with numbers up to 100.',
-      qs: [
-        { kind: 'choice',
-          title: 'Ava has 35 stickers. She gets 18 more, then gives 12 away. How many does she have now?',
-          note: 'Two things happen, in order.',
-          options: ['41', '65', '29'],
-          correct: 0,
-          hint: 'Do the two things in the same order the story tells you.',
-          deep: 'Work out how many she had straight after getting more. Only then take some away.',
-          why: '35 + 18 = 53, then 53 \u2212 12 = 41. Adding all three numbers gives 65, which forgets that she gave some away.' },
-        { kind: 'choice',
-          title: 'There are 24 apples in a box. 3 boxes are opened and 15 apples are eaten. How many are left?',
-          note: 'You cannot take away yet.',
-          options: ['87', '57', '12'],
-          correct: 1,
-          hint: 'Nobody can eat apples until you know how many there were.',
-          deep: 'Find the total across all three boxes first. The eating comes after that.',
-          why: '3 \u00d7 24 = 72 apples, then 72 \u2212 15 = 57 left.' },
-        { kind: 'expr',
-          title: 'Write what 46 + 29 equals.',
-          note: 'Just the number.',
-          accept: ['75'],
-          shown: '75',
-          hint: '29 is very close to a friendlier number. Which one?',
-          deep: 'Add the friendly number instead, then give back however much extra you added.',
-          why: '46 + 30 = 76, and you added one too many, so 76 \u2212 1 = 75.' },
-        { kind: 'choice',
-          title: 'Ben read 18 pages on Monday and 25 pages on Tuesday. His book has 60 pages. How many are left?',
-          note: 'Two days, one book.',
-          options: ['77', '43', '17'],
-          correct: 2,
-          hint: 'Work out how much he has read altogether before you touch the 60.',
-          deep: 'Put the two days together, then take that away from the whole book.',
-          why: '18 + 25 = 43 pages read, and 60 \u2212 43 = 17 pages left. 43 on its own is how much he read, not how much is left.' },
-        { kind: 'open',
-          title: 'Write your own two-step problem using numbers under 100.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Make something happen twice \u2014 getting more and then losing some works well.',
-          deep: 'Someone who stops after the first step should get the wrong answer.',
-          tests: ['Does my problem need two steps?', 'Are all my numbers under 100?', 'Do I know my own answer?'],
-          model: 'I had 50 marbles. I lost 12, then found 7. How many do I have now?',
-          why: 'Mine is not better than yours. If it takes two steps and you know the answer, it works.' }
-      ]
-    },
-    {
-      name: 'What multiplication means',
-      grade: 3,
-      reviewed: false,
-      goal: 'I can say what a multiplication means and what a division means.',
-      qs: [
-        { kind: 'choice',
-          title: 'Which one matches 4 × 6?',
-          note: 'Read what the expression says. Do not work it out.',
-          options: ['4 groups of 6', '4 added to 6', '6 taken away 4 times'],
-          correct: 0,
-          hint: 'The first number tells you how many groups there are.',
-          deep: 'Draw 4 circles and put 6 dots inside each one. Now read the three options and find the one that describes your picture.',
-          why: '4 × 6 reads as 4 groups with 6 in each — which you can work out by adding 6 four times. The two wrong options are 4 + 6 and a subtraction, and neither of those is 4 × 6. (6 × 4 comes to the same 24; the total does not care about the order, only the picture does.)' },
-        { kind: 'expr',
-          title: 'Write a multiplication for: 5 bags with 3 apples in each.',
-          note: 'Write it. Do not work it out.',
-          accept: ['5×3', '3×5'],
-          shown: '5 × 3',
-          hint: 'Two numbers are hiding in that sentence. Find both before you write anything.',
-          deep: 'The bags and the apples are the two numbers. A multiplication just puts them together.',
-          why: '5 × 3 and 3 × 5 both work here, because the question asked for a multiplication, not for a picture of the bags. Either comes to 15. If you do picture it, 5 × 3 is five bags of three and 3 × 5 is three bags of five — different pictures, same total.' },
-        { kind: 'choice',
-          title: 'What is 24 ÷ 6?',
-          note: 'Think about how many 6s fit inside 24.',
-          options: ['4', '6', '18'],
-          correct: 0,
-          hint: 'How many 6s do you need before you reach 24?',
-          deep: 'Count up by 6 on your fingers, putting up one finger each time you say a new number. Stop at 24 and look at your hand.',
-          why: '6, 12, 18, 24 is four jumps, so 24 ÷ 6 = 4.' },
-        { kind: 'choice',
-          title: '28 cookies are shared equally into 4 boxes. What does 28 ÷ 4 tell you?',
-          note: 'Think about what you already know and what is missing.',
-          options: ['How many cookies go in each box?', 'How many boxes are there?', 'How many cookies are there in all?'],
-          correct: 0,
-          hint: 'You were told the number of boxes, and the number of cookies. So what is left to find?',
-          deep: 'Draw 4 boxes. Hand the 28 cookies out between them one at a time until they run out. What did you just find out?',
-          why: 'You know there are 4 boxes and 28 cookies, so you are finding how many go in each — 7 each.' },
-        { kind: 'open',
-          title: 'Now write your own story for 6 × 4.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Start with what happens 6 times. A table, a shelf, a bag.',
-          deep: 'Whichever thing that is, each one has to hold 4. Then your story asks how many altogether.',
-          tests: [
-            'Does something in my story happen 6 times?',
-            'Does each one have 4 in it?',
-            'If I solved my own story, would I get 24?'
-          ],
-          model: 'There are 6 tables in the room. Each table has 4 chairs. How many chairs are there?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Fractions',
-      grade: 3,
-      reviewed: false,
-      goal: 'I can name a fraction, compare two of them, and spot when two fractions are the same size.',
-      qs: [
-        { kind: 'choice',
-          title: 'A pizza is cut into 4 equal pieces. You eat 1 piece. What fraction did you eat?',
-          note: 'Equal pieces matter.',
-          art: 'frac14',
-          options: ['1/4', '1/3', '4/1'],
-          correct: 0,
-          hint: 'The bottom number counts the equal pieces in the whole thing.',
-          deep: 'How many pieces is the whole pizza cut into? That goes on the bottom. How many did you eat? That goes on top.',
-          why: '4 equal pieces in the whole, 1 eaten, so 1/4.' },
-        { kind: 'choice',
-          title: 'Which is bigger: 1/2 or 1/4?',
-          note: 'Think about the size of one piece.',
-          art: 'halfquarter',
-          options: ['1/4', 'They are the same', '1/2'],
-          correct: 2,
-          hint: 'Cutting the same thing into more pieces makes each piece smaller.',
-          deep: 'Picture one cake cut into 2, and the same cake cut into 4. Which single slice would you rather be given?',
-          why: '1/2 is bigger. The more pieces you cut a whole into, the smaller each piece gets \u2014 so a bigger bottom number means a smaller piece.' },
-        { kind: 'choice',
-          title: '2/4 is the same size as which fraction?',
-          note: 'Same amount, different name.',
-          options: ['2/2', '1/2', '1/4'],
-          correct: 1,
-          hint: 'If you shade 2 out of 4 equal parts, how much of the shape is covered?',
-          deep: 'Two pieces out of four is the same as taking one of two bigger pieces.',
-          why: '2/4 and 1/2 cover exactly the same amount. 2/2 would be the whole thing.' },
-        { kind: 'expr',
-          title: 'A number line runs from 0 to 1 and is split into 3 equal parts. Write the fraction at the first mark.',
-          note: 'Write it like 1/3.',
-          accept: ['1/3'],
-          shown: '1/3',
-          hint: 'How many equal jumps does it take to go all the way from 0 to 1?',
-          deep: 'The bottom number is how many parts the whole is split into. The top is how many jumps you have taken.',
-          why: '3 equal parts in the whole, and you have taken 1 jump, so the first mark is 1/3.' },
-        { kind: 'open',
-          title: 'Describe something split into 6 equal parts, and name one part.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Chocolate bars, pizzas and ribbons all split nicely.',
-          deep: 'The parts have to be equal \u2014 otherwise the fraction does not mean anything.',
-          tests: ['Are my 6 parts equal?', 'Are there exactly 6 of them?', 'Did I call one part 1/6?'],
-          model: 'A chocolate bar broken into 6 equal squares. One square is 1/6 of the bar.',
-          why: 'Mine is not better than yours. Equal parts, six of them, one named \u2014 that works.' }
-      ]
-    },
-    {
-      name: 'Multiplying bigger numbers',
-      grade: 4,
-      reviewed: false,
-      goal: 'I can multiply a big number by a one-digit number, find factors, spot a number that is not prime, and work out the area of a rectangle.',
-      qs: [
-        { kind: 'expr',
-          title: 'Write what 6 × 34 equals.',
-          note: 'Just the number.',
-          accept: ['204'],
-          shown: '204',
-          hint: 'Break 34 into 30 and 4. Those are easier to multiply one at a time.',
-          deep: 'Do 6 × 30 first, then 6 × 4, then put the two answers together.',
-          why: '6 × 30 = 180 and 6 × 4 = 24. 180 + 24 = 204.' },
-        { kind: 'choice',
-          title: 'Which pair are both factors of 36?',
-          note: 'A factor divides the number with nothing left over. Both numbers in the pair have to.',
-          options: ['4 and 9', '5 and 7', '6 and 7'],
-          correct: 0,
-          hint: 'Divide 36 by each number in the pair. Does either one leave a remainder?',
-          deep: 'Do both divisions: 36 ÷ the first number, then 36 ÷ the second. A remainder on either one rules the pair out.',
-          why: '36 ÷ 4 = 9 and 36 ÷ 9 = 4, both exact, so 4 and 9 are both factors of 36. Neither 5 nor 7 goes into 36 without a remainder. And 6 does go in exactly, but 7 does not — so that last pair fails on its second number.' },
-        { kind: 'choice',
-          title: 'Is 51 a prime number?',
-          note: 'Prime means a whole number bigger than 1 whose only factors are 1 and itself.',
-          options: ['Yes', 'No — it has other factors', 'Only because it is odd'],
-          correct: 1,
-          hint: 'Being odd does not make a number prime. Try dividing it by small numbers.',
-          deep: 'Work through 2, then 3, then 5, then 7. You only need one of them to go in cleanly.',
-          why: '51 = 3 × 17, so it has factors other than 1 and itself. It is not prime. Plenty of odd numbers are like this — being odd only rules out 2.' },
-        { kind: 'choice',
-          title: 'A room is 23 feet long and 7 feet wide. Which expression gives its area?',
-          note: 'Read what area means before you pick.',
-          options: ['23 × 7', '23 + 7', '23 − 7'],
-          correct: 0,
-          hint: 'Area covers the whole floor, not just the edge around it.',
-          deep: 'Picture 7 rows of squares, with 23 squares in every row.',
-          why: 'For a rectangle, area is the length times the width — so 23 × 7, which comes to 161 square feet. Adding would give you the distance along two walls, not the floor.' },
-        { kind: 'open',
-          title: 'Now write your own story for 8 × 25.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Start with what happens 8 times. A box, a crate, a day.',
-          deep: 'Each of those has to hold 25. Then your story asks how many there are in total.',
-          tests: [
-            'Does something in my story happen 8 times?',
-            'Does each one have 25 in it?',
-            'If I solved my own story, would I get 200?'
-          ],
-          model: 'There are 8 boxes of pencils. Each box holds 25 pencils. How many pencils are there?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Fractions and decimals',
-      grade: 4,
-      reviewed: false,
-      goal: 'I can compare two fractions, and write a fraction as a decimal.',
-      qs: [
-        { kind: 'choice',
-          title: 'Which is bigger: 3/4 or 2/3?',
-          note: 'The bottom numbers are different.',
-          options: ['2/3', '3/4', 'They are the same'],
-          correct: 1,
-          hint: 'You cannot compare the top numbers while the bottoms are different.',
-          deep: 'Find a bottom number that both 4 and 3 go into, and rewrite them both.',
-          why: '3/4 = 9/12 and 2/3 = 8/12. Nine twelfths beats eight twelfths, so 3/4 is bigger.' },
-        { kind: 'expr',
-          title: 'Write 1/4 as a decimal.',
-          note: 'Just the decimal.',
-          accept: ['0.25', '.25'],
-          shown: '0.25',
-          hint: 'Think about money. A quarter of a dollar.',
-          deep: 'How many cents is a quarter worth, and how do you write that as part of one dollar?',
-          why: '1/4 = 0.25, the same as 25 cents out of 100.' },
-        { kind: 'choice',
-          title: 'Which is bigger: 0.7 or 0.65?',
-          note: 'More digits is not the same as more.',
-          options: ['0.7', '0.65', 'They are the same'],
-          correct: 0,
-          hint: 'Do not count digits. Compare place by place, starting just after the point.',
-          deep: 'Write the shorter one with an extra zero on the end so both have the same length, then compare.',
-          why: '0.7 is the same as 0.70, and 0.70 is more than 0.65. The extra digit makes 0.65 look bigger, but it is not.' },
-        { kind: 'choice',
-          title: 'What is 2/5 as a decimal?',
-          note: 'Fifths are not tenths \u2014 yet.',
-          options: ['2.5', '0.25', '0.4'],
-          correct: 2,
-          hint: 'Decimals are built from tenths. Can you turn fifths into tenths?',
-          deep: 'Multiply the top and the bottom by the same number so the bottom becomes 10.',
-          why: '2/5 = 4/10 = 0.4. Writing 0.25 would be 1/4, which is a different fraction entirely.' },
-        { kind: 'open',
-          title: 'Write your own pair of fractions and say which is bigger.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Pick two fractions with different bottom numbers, or the comparison is too easy.',
-          deep: 'Show how you compared them \u2014 same bottom number, or both as decimals.',
-          tests: ['Do my two fractions have different bottom numbers?', 'Did I show how I compared them?', 'Am I sure which one is bigger?'],
-          model: '3/5 and 1/2. As tenths they are 6/10 and 5/10, so 3/5 is bigger.',
-          why: 'Mine is not better than yours. Different bottoms, a method shown, a confident answer \u2014 that works.' }
-      ]
-    },
-    {
-      name: 'Expressions',
-      grade: 5,
-      reviewed: true,
-      goal: 'I can write an expression, read what one means, and compare two of them.',
-      qs: [
-        { kind: 'expr',
-          title: 'Write an expression for: 4 times the sum of 23 and 17.',
-          note: 'Write it. Do not work it out.',
-          accept: ['4×(23+17)', '(23+17)×4', '4×(17+23)', '(17+23)×4', '4(23+17)', '4(17+23)', '(23+17)4', '(17+23)4'],
-          shown: '4 × (23 + 17)',
-          hint: 'The word "sum" tells you two numbers get added. Which part has to happen first — the adding or the multiplying?',
-          deep: 'If you want the adding to happen first, you have to show that somehow. What goes around the part that happens first?',
-          why: 'The sum of 23 and 17 is one thing, so it gets brackets. Then you take 4 of that thing. Without the brackets, 4 × 23 + 17 means something completely different.' },
-        { kind: 'choice',
-          title: 'Which sentence matches 8 × (50 − 14)?',
-          note: 'Read what the expression says. Do not work it out.',
-          options: [
-            '8 times 50, and then subtract 14',
-            '8 times the difference between 50 and 14',
-            'the difference between 8 times 50, and 14'
-          ],
-          correct: 1,
-          hint: 'Look at what is inside the brackets. That is the part that happens first.',
-          deep: 'Cover up everything outside the brackets. What is left is one single amount — give that amount a name, then say what the 8 does to it.',
-          why: '(50 − 14) is inside the brackets, so it happens first — that is one thing, the difference. Then you take 8 of it. The other two sentences both do the multiplying first.' },
-        { kind: 'choice',
-          title: 'Without working either one out: is 6 × (45 + 12) greater than, less than, or equal to 45 + 12?',
-          note: 'You should not need to add 45 and 12 at all.',
-          options: ['Greater than', 'Less than', 'Equal to'],
-          correct: 0,
-          hint: 'You do not need to know what 45 + 12 is. Think about what the 6 is doing to it.',
-          deep: 'Call (45 + 12) one bunch. The right side is one bunch. How many bunches is the left side?',
-          why: '(45 + 12) is one bunch. 6 × (45 + 12) is six of those bunches. Six bunches is more than one bunch — and you never had to know what was in the bunch.' },
-        { kind: 'choice',
-          title: 'Which story matches 4 × (6 + 3)?',
-          note: 'Only one of them does what the expression says.',
-          options: [
-            'Maya has 4 bags. Each bag has 6 red marbles and 3 blue marbles. How many marbles does she have?',
-            'Maya has 4 bags with 6 marbles in each. Then she finds 3 more marbles. How many does she have?',
-            'Maya has 6 bags with 4 marbles in each, and 3 marbles in her pocket. How many does she have?'
-          ],
-          correct: 0,
-          hint: 'The brackets happen first. So in the story, what has to be put together before anything gets repeated?',
-          deep: 'In each story, ask where the 3 is. In only one of them does the 3 sit inside the thing that gets repeated, rather than being tacked on at the end.',
-          why: 'Each bag holds 6 + 3 marbles, so one bag is the brackets. There are 4 bags, so the whole bracket happens 4 times. In the other two stories the 3 is added at the end, outside the brackets, which is a different expression.' },
-        { kind: 'open',
-          title: 'Now write your own story for 5 × (12 + 8).',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Start with what happens 5 times. A bag, a box, a day, a shelf — something there are five of.',
-          deep: 'Whatever that thing is, it has to hold 12 of one thing and 8 of another. Then your story asks how many altogether.',
-          tests: [
-            'Does something in my story happen 5 times?',
-            'Are the 12 and the 8 together in one place, before the 5 does anything?',
-            'If I solved my own story, would I get 100?'
-          ],
-          model: 'There are 5 shelves. Each shelf has 12 books and 8 magazines. How many things are on the shelves altogether?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works — and there are hundreds of stories that do.' }
-      ]
-    },
-    {
-      name: 'Multi-step problems',
-      grade: 5,
-      reviewed: false,
-      goal: 'I can solve a problem that takes more than one step, and work out which step comes first.',
-      qs: [
-        { kind: 'choice',
-          title: 'A baker makes 8 trays of muffins with 12 muffins on each tray. She sells 54 of them. How many are left?',
-          note: 'More than one thing has to happen here.',
-          options: ['150', '42', '54'],
-          correct: 1,
-          hint: 'You cannot subtract yet. Something has to be worked out before there is anything to take 54 away from.',
-          deep: 'Find out how many muffins she made altogether first. The selling happens after that.',
-          why: '8 \u00d7 12 = 96 muffins made, then 96 \u2212 54 = 42 left. If you subtract first you are taking 54 away from a number of trays, which is not a number of muffins.' },
-        { kind: 'expr',
-          title: 'A class of 24 students is split into 4 equal teams. Each team is given 5 markers. Write an expression for the total number of markers. Do not work it out.',
-          note: 'Read it twice before you write anything.',
-          accept: ['4\u00d75', '5\u00d74'],
-          shown: '4 \u00d7 5',
-          hint: 'Markers are handed out to teams, not to students. How many teams are there?',
-          deep: 'One number in this question is not needed at all. Work out which one before you write your expression.',
-          why: '4 teams with 5 markers each is 4 \u00d7 5. The 24 students never comes into it \u2014 multi-step problems often include a number you do not use, and spotting that is the skill.' },
-        { kind: 'choice',
-          title: 'Maya buys 3 books at $7 each and 2 pens at $4 each. How much did she spend?',
-          note: 'Two different things are being bought.',
-          options: ['$45', '$16', '$29'],
-          correct: 2,
-          hint: 'Work out the cost of the books on their own first, then the pens on their own.',
-          deep: 'For each item: how many, times how much each one costs. Only put the two totals together at the end.',
-          why: '3 \u00d7 $7 = $21 and 2 \u00d7 $4 = $8, so $21 + $8 = $29. Adding 3 + 7 + 2 + 4 gives 16, which treats a number of books and a price as the same kind of number.' },
-        { kind: 'choice',
-          title: 'A school has 246 students. 118 go on a trip. The students left behind are split evenly between 2 rooms. How many are in each room?',
-          note: 'Not everybody is being split.',
-          options: ['64', '123', '128'],
-          correct: 0,
-          hint: 'Only some of the students are still at school. Work out how many that is first.',
-          deep: 'Take the trip group away from the whole school. Then share whoever is left between the two rooms.',
-          why: '246 \u2212 118 = 128 students left, and 128 \u00f7 2 = 64 in each room. Halving 246 gives 123, but that counts the students who are on the trip.' },
-        { kind: 'open',
-          title: 'Now write your own problem that needs two steps to solve.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Start with something that has to be worked out before the real question can be answered.',
-          deep: 'A good two-step problem punishes someone who stops after one step \u2014 they get an answer, and it is the wrong one.',
-          tests: [
-            'Does solving my problem need two different operations?',
-            'Would someone who only did the first step get a wrong answer?',
-            'Do I know the answer to my own problem?'
-          ],
-          model: 'There are 6 boxes with 9 pencils in each. 14 of the pencils are broken. How many good pencils are there?',
-          why: 'Mine is not better than yours. If a solver has to do two things, in the right order, it works.' }
-      ]
-    },
-    {
-      name: 'Ratios and rates',
-      grade: 6,
-      reviewed: false,
-      goal: 'I can read a ratio, work out a unit rate, and use it to compare.',
-      qs: [
-        { kind: 'choice',
-          title: 'A recipe uses 3 cups of flour to 2 cups of sugar. What is the ratio of flour to sugar?',
-          note: 'The order of the words matters.',
-          options: ['3 to 2', '2 to 3', '5 to 2'],
-          correct: 0,
-          hint: 'Which ingredient did the question name first?',
-          deep: 'Write the two numbers down, then swap them round and read it back out loud. Only one of the two orders describes this recipe.',
-          why: 'Flour to sugar is 3 to 2. Writing 2 to 3 would be sugar to flour — a different ratio, even though the same recipe.' },
-        { kind: 'expr',
-          title: 'A car goes 180 miles on 6 gallons. Write how many miles per gallon that is.',
-          note: 'Just the number.',
-          accept: ['30', '30mpg', '30milespergallon', '30milespergal', '30miles/gallon', '30mi/gal', '30milesagallon'],
-          shown: '30',
-          hint: '"Per gallon" means for one single gallon. You have been given six.',
-          deep: 'Split the 180 miles evenly between the 6 gallons.',
-          why: '180 ÷ 6 = 30 miles per gallon. A unit rate always tells you the amount for one.' },
-        { kind: 'choice',
-          title: '12 pencils cost $3. What would 20 pencils cost?',
-          note: 'Going straight from 12 to 20 is awkward. There is an easier route.',
-          options: ['$5', '$4', '$6'],
-          correct: 0,
-          hint: 'Work out the cost of a single pencil first.',
-          deep: '$3 shared between 12 pencils gives the price of one. Then multiply that by 20.',
-          why: '$3 ÷ 12 = $0.25 each. 20 × $0.25 = $5.' },
-        { kind: 'choice',
-          title: 'Which is the better buy: 4 lb for $10, or 6 lb for $14.40?',
-          note: 'The bigger bag costs more. That is not the question.',
-          options: ['4 lb for $10', '6 lb for $14.40', 'They cost the same per pound'],
-          correct: 1,
-          hint: 'Compare the price of one pound, not the price of the bag.',
-          deep: 'Divide each total price by its number of pounds, then compare those two numbers.',
-          why: '$10 ÷ 4 = $2.50 per lb. $14.40 ÷ 6 = $2.40 per lb. The 6 lb bag is cheaper per pound, so it is the better buy.' },
-        { kind: 'open',
-          title: 'Now write your own story that uses the rate 45 miles per hour.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'A rate of 45 miles per hour means 45 miles get covered in every single hour.',
-          deep: 'Your story needs a number of hours, or a distance — then it can ask for the other one.',
-          tests: [
-            'Does my story say something moves 45 miles in each hour?',
-            'Does it ask for either a distance or a time?',
-            'Can I solve it by multiplying or dividing by 45?'
-          ],
-          model: 'A bus travels at 45 miles per hour. How far does it go in 3 hours?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Dividing fractions',
-      grade: 6,
-      reviewed: false,
-      goal: 'I can divide by a fraction, and say what the answer actually means.',
-      qs: [
-        { kind: 'choice',
-          title: 'How many 1/4-cup scoops fit into 2 cups?',
-          note: 'This is a dividing question, even though it does not look like one.',
-          options: ['0.5', '8', '2'],
-          correct: 1,
-          hint: 'Start smaller: how many quarter-cups make one single cup?',
-          deep: 'Work out the answer for one cup, then remember you have been given two.',
-          why: 'Four quarter-cups make one cup, and there are 2 cups, so 8 scoops. That is what 2 \u00f7 1/4 means.' },
-        { kind: 'expr',
-          title: 'Write what 3 \u00f7 1/2 equals.',
-          note: 'Just the number.',
-          accept: ['6'],
-          shown: '6',
-          hint: 'Dividing by a half is asking how many halves fit inside.',
-          deep: 'How many halves are in 1? Now you have three whole ones.',
-          why: 'There are 2 halves in every 1, so 3 \u00f7 1/2 = 6. Dividing by a number smaller than 1 makes the answer bigger, which feels wrong until you picture it.' },
-        { kind: 'choice',
-          title: 'What is 2/3 \u00f7 1/6?',
-          note: 'Use the rule, then check it makes sense.',
-          options: ['4', '1/9', '12'],
-          correct: 0,
-          hint: 'Dividing by a fraction is the same as multiplying by that fraction flipped over.',
-          deep: 'Flip the second fraction, change the sign to multiply, then simplify.',
-          why: '2/3 \u00f7 1/6 = 2/3 \u00d7 6 = 12/3 = 4. Multiplying instead of flipping would give 1/9, which is smaller \u2014 and dividing by a small fraction should make things bigger.' },
-        { kind: 'choice',
-          title: 'A ribbon is 6 feet long. Each bow needs 3/4 of a foot. How many bows can be made?',
-          note: 'Think about what is being shared out.',
-          options: ['24', '4.5', '8'],
-          correct: 2,
-          hint: 'You are asking how many 3/4-foot pieces fit inside 6 feet.',
-          deep: 'That is 6 \u00f7 3/4. Flip the fraction and multiply.',
-          why: '6 \u00d7 4/3 = 24/3 = 8 bows. Multiplying by 3/4 instead gives 4.5, which is what you would get if each bow used up most of a foot of a 6-foot ribbon shared differently.' },
-        { kind: 'open',
-          title: 'Write your own story for 4 \u00f7 1/3.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Something 4 units long, being cut into pieces a third of a unit each.',
-          deep: 'Your question should ask how many pieces you get, not how big each one is.',
-          tests: ['Does my story ask how many thirds fit into 4?', 'Is my answer 12?', 'Would a reader know what the 1/3 is a third of?'],
-          model: 'A board is 4 feet long. Each shelf needs 1/3 of a foot. How many shelves can be cut?',
-          why: 'Mine is not better than yours. If it asks how many thirds fit in 4 and comes to 12, it works.' }
-      ]
-    },
-    {
-      name: 'Negatives and proportions',
-      grade: 7,
-      reviewed: false,
-      goal: 'I can add and subtract negative numbers, tell whether two amounts are proportional, and work backwards from a discount to the original price.',
-      qs: [
-        { kind: 'expr',
-          title: 'Write what −8 + 3 equals.',
-          note: 'Just the number. Use a minus sign if you need one.',
-          accept: ['-5', 'negative5', 'minus5'],
-          shown: '−5',
-          hint: 'Start at −8 on a number line. Does adding move you right or left?',
-          deep: 'Adding moves you to the right. Take three steps right, starting from −8.',
-          why: '−8 + 3 = −5. You moved 3 to the right, which is toward zero — but not far enough to pass it.' },
-        { kind: 'choice',
-          title: 'The temperature is −4°F and it drops 7 degrees. What is it now?',
-          note: 'Dropping always moves the same direction on a number line.',
-          options: ['−11°F', '3°F', '−3°F'],
-          correct: 0,
-          hint: 'Put −4 on a number line before you do anything. Which way does a drop move you?',
-          deep: 'Write it as a subtraction starting at −4, then count 7 steps along the number line and read where you land.',
-          why: '−4 − 7 = −11. Dropping from a number that is already negative makes it more negative.' },
-        { kind: 'choice',
-          title: 'A table shows these pairs: (2, 6), (4, 12), (5, 15). Is y proportional to x?',
-          note: 'Check every pair, not just the first.',
-          options: ['Yes, y = 3x', 'No', 'Only for the first pair'],
-          correct: 0,
-          hint: 'Divide y by x for each pair. Do you get the same number every time?',
-          deep: 'Work out 6 ÷ 2, then 12 ÷ 4, then 15 ÷ 5, and compare the three answers.',
-          why: 'Each one gives 3, so the ratio never changes — that is what proportional means. y = 3x.' },
-        { kind: 'choice',
-          title: 'A shirt costs $24 after a 20% discount. What was the original price?',
-          note: '$24 is what you pay, not what came off.',
-          options: ['$30', '$28.80', '$20'],
-          correct: 0,
-          hint: '$24 is not the discount. It is what is left over after the discount was taken.',
-          deep: 'If 20% came off, then $24 is 80% of the original price. What would 100% be?',
-          why: '$24 ÷ 0.80 = $30. Check it: 20% of $30 is $6, and $30 − $6 = $24. Adding 20% to $24 gives $28.80, which is the common trap.' },
-        { kind: 'open',
-          title: 'Now write your own story that uses −15.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'Negative numbers describe real things: money owed, a temperature below zero, a floor below ground.',
-          deep: 'Pick one of those, and build a question where −15 is either where you start or where you end up.',
-          tests: [
-            'Is −15 somewhere in my story — as the starting point, the ending point, or the answer?',
-            'Would someone reading it understand why that number is below zero?',
-            'Can I solve my own story?'
-          ],
-          model: 'The temperature was 4°F in the evening and fell 19 degrees overnight. What was it in the morning?',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    },
-    {
-      name: 'Circles and volume',
-      grade: 7,
-      reviewed: false,
-      goal: 'I can find the area and circumference of a circle, and the volume of a box.',
-      qs: [
-        { kind: 'choice',
-          title: 'A circle has a radius of 5. What is its area?',
-          note: 'Leave the answer in terms of \u03c0.',
-          options: ['25\u03c0', '10\u03c0', '5\u03c0'],
-          correct: 0,
-          hint: 'Area uses the radius multiplied by itself, not just the radius.',
-          deep: 'Square the radius first, and keep the \u03c0 as it is rather than working it out.',
-          why: 'A = \u03c0r\u00b2 = \u03c0 \u00d7 25 = 25\u03c0. The answer 10\u03c0 is the circumference of this same circle, not its area.' },
-        { kind: 'choice',
-          title: 'A circle has a diameter of 10. What is its circumference?',
-          note: 'Check which measurement you have been given.',
-          options: ['100\u03c0', '5\u03c0', '10\u03c0'],
-          correct: 2,
-          hint: 'Circumference can be worked out straight from the diameter.',
-          deep: 'C = \u03c0 \u00d7 d, and you have been handed d already \u2014 no halving needed.',
-          why: 'C = \u03c0d = 10\u03c0. Halving to get the radius first and then forgetting to double gives 5\u03c0, which is the commonest slip here.' },
-        { kind: 'expr',
-          title: 'A box is 4 units long, 3 wide and 2 tall. Write its volume.',
-          note: 'Just the number.',
-          accept: ['24'],
-          shown: '24',
-          hint: 'Volume fills the whole inside of the box, not just one face of it.',
-          deep: 'All three measurements have to be used, not two.',
-          why: '4 \u00d7 3 \u00d7 2 = 24 cubic units. Using only two sides gives 12, which is the area of one face.' },
-        { kind: 'choice',
-          title: 'If you double the radius of a circle, what happens to its area?',
-          note: 'Try it with small numbers before you answer.',
-          options: ['It doubles', 'It stays the same', 'It becomes 4 times bigger'],
-          correct: 2,
-          hint: 'The radius gets squared in the area formula. What does squaring do to a doubling?',
-          deep: 'Work out the area for a radius of 1, then for a radius of 2, and compare the two.',
-          why: '\u03c0 \u00d7 1\u00b2 = \u03c0 and \u03c0 \u00d7 2\u00b2 = 4\u03c0. Doubling the radius makes the area 4 times bigger, because the doubling happens twice over.' },
-        { kind: 'open',
-          title: 'Write your own problem about the volume of a box.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'A box needs three measurements before its volume can be found.',
-          deep: 'Make sure your question asks for volume, not for the area of one side.',
-          tests: ['Does my box have all three measurements?', 'Does my question ask for volume rather than area?', 'Do I know my own answer?'],
-          model: 'A fish tank is 10 inches long, 4 inches wide and 6 inches tall. What is its volume?',
-          why: 'Mine is not better than yours. Three measurements and a volume question \u2014 that works.' }
-      ]
-    },
-    {
-      name: 'Equations and slope',
-      grade: 8,
-      reviewed: false,
-      goal: 'I can solve an equation with x on both sides, and read slope from two points.',
-      qs: [
-        { kind: 'expr',
-          title: 'Solve for x: 3x + 5 = 20. Write just the number.',
-          note: 'Just the number.',
-          accept: ['5', 'x=5'],
-          shown: '5',
-          hint: 'Undo what was done to x — but in the opposite order from how it was done.',
-          deep: 'The 5 was added last, so it comes off first. Then deal with the 3.',
-          why: '20 − 5 = 15, then 15 ÷ 3 = 5. So x = 5. Check it: 3 × 5 + 5 = 20.' },
-        { kind: 'choice',
-          title: 'Solve: 4x − 3 = 2x + 9',
-          note: 'There is an x on both sides.',
-          options: ['x = 6', 'x = 3', 'x = 2'],
-          correct: 0,
-          hint: 'Get all the x terms onto one side before you touch the plain numbers.',
-          deep: 'Subtract 2x from both sides. Now there is only one x term left to deal with.',
-          why: '4x − 2x = 2x, leaving 2x − 3 = 9. So 2x = 12 and x = 6. Check it: 4(6) − 3 = 21 and 2(6) + 9 = 21.' },
-        { kind: 'choice',
-          title: 'A line passes through (2, 3) and (6, 11). What is its slope?',
-          note: 'Slope compares two changes.',
-          options: ['2', '4', '8'],
-          correct: 0,
-          hint: 'Slope is how much y changes for every 1 that x changes.',
-          deep: 'Work out how much y went up in total, then share that rise out evenly across the steps x took.',
-          why: 'y went from 3 to 11, so up 8. x went from 2 to 6, so up 4. 8 ÷ 4 = 2. Picking 8 means you found the rise and forgot to divide.' },
-        { kind: 'choice',
-          title: 'In y = −3x + 7, what happens to y when x goes up by 1?',
-          note: 'Only one of the two numbers controls this.',
-          options: ['It goes down 3', 'It goes up 7', 'It goes up 3'],
-          correct: 0,
-          hint: 'Two numbers sit in that equation. Only one of them moves y when x moves.',
-          deep: 'Test it instead of reasoning about it: work out y when x = 1, then y when x = 2, and compare your two answers.',
-          why: 'A slope of −3 means y drops 3 every time x goes up 1. The 7 only sets where the line crosses the y-axis — it does not change as x moves.' },
-        { kind: 'open',
-          title: 'Now write your own story for y = 15x + 40.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'The 40 is there before anything happens. The 15 happens over and over.',
-          deep: 'Think of a fixed charge plus a charge per hour, or a starting amount plus an amount saved each week.',
-          tests: [
-            'Does my story have something that starts at 40, before x does anything?',
-            'Does it add 15 for each one step of x?',
-            'Is it clear in my story what x counts — hours, weeks, items?'
-          ],
-          model: 'A plumber charges $40 just to come out, plus $15 for every hour of work. y is the total cost for x hours.',
-          why: 'Mine is not better than yours. If your story passes all three tests, it works.' }
-      ]
-    }
-,
-    {
-      name: 'Right triangles',
-      grade: 8,
-      reviewed: false,
-      goal: 'I can use a\u00b2 + b\u00b2 = c\u00b2 to find a missing side of a right triangle.',
-      qs: [
-        { kind: 'expr',
-          title: 'A right triangle has legs of 3 and 4. Write the length of the hypotenuse.',
-          note: 'Just the number.',
-          art: 'tri345',
-          accept: ['5'],
-          shown: '5',
-          hint: 'Squaring both legs and adding gives you c squared, not c. There is one step after that.',
-          deep: 'Add the two squares together, then ask what number multiplied by itself gives that total.',
-          why: '3\u00b2 + 4\u00b2 = 9 + 16 = 25, and 5 \u00d7 5 = 25, so the hypotenuse is 5.' },
-        { kind: 'choice',
-          title: 'A right triangle has legs of 6 and 8. What is the hypotenuse?',
-          note: 'The hypotenuse is the longest side.',
-          options: ['48', '10', '14'],
-          correct: 1,
-          hint: 'Adding the two legs together is not the same as using the theorem.',
-          deep: 'Square each leg, add them, then undo the squaring at the end.',
-          why: '6\u00b2 + 8\u00b2 = 36 + 64 = 100, and 10 \u00d7 10 = 100. Simply adding 6 + 8 gives 14, which would make the triangle impossible.' },
-        { kind: 'choice',
-          title: 'Which set of three sides makes a right triangle?',
-          note: 'Only one of them works.',
-          options: ['4, 5, 6', '2, 3, 4', '5, 12, 13'],
-          correct: 2,
-          hint: 'For each set, test whether the two smaller squares add up to the biggest square.',
-          deep: 'Square all three numbers in a set. Then check the two smaller results against the largest.',
-          why: '25 + 144 = 169, which is exactly 13\u00b2, so 5, 12, 13 works. For 4, 5, 6: 16 + 25 = 41, but 6\u00b2 is 36. For 2, 3, 4: 4 + 9 = 13, but 4\u00b2 is 16.' },
-        { kind: 'choice',
-          title: 'A 13-foot ladder has its foot 5 feet from a wall. How high up the wall does it reach?',
-          note: 'Draw it if it helps.',
-          options: ['12', '18', '8'],
-          correct: 0,
-          hint: 'The ladder is the longest side. Which letter in the formula is that?',
-          deep: 'You know c and one leg, so you are going backwards: subtract rather than add.',
-          why: '13\u00b2 \u2212 5\u00b2 = 169 \u2212 25 = 144, and 12 \u00d7 12 = 144, so it reaches 12 feet. Subtracting 13 \u2212 5 gives 8, which ignores the squaring entirely.' },
-        { kind: 'open',
-          title: 'Write your own right-triangle problem using the numbers 8, 15 and 17.',
-          note: 'There is no single right answer. You check this one yourself.',
-          hint: 'One of those three numbers has to be the hypotenuse. Work out which before you write anything.',
-          deep: 'Your problem should give two of the sides and ask for the third.',
-          tests: ['Is 17 the longest side in my problem?', 'Does my problem ask for a missing side?', 'Does 8\u00b2 + 15\u00b2 really equal 17\u00b2?'],
-          model: 'A ramp is 17 feet long and reaches 8 feet up a wall. How far out from the wall does its base sit?',
-          why: '8\u00b2 + 15\u00b2 = 64 + 225 = 289, and 17\u00b2 = 289, so these three do make a right triangle.' }
-      ]
-    },
-  ];
+{
+const SETS = [{"name":"Counting and comparing","grade":0,"qs":[{"t":"Sam has 7 stickers. Mia has 4 stickers. Who has more?","a":"Sam","help":"This practises comparing two amounts. Ask your child to count each group out loud, then ask which number comes later when we count."},{"t":"What number comes right after 8?","a":"9","help":"This practises the counting order. Count out loud together from 1 and pause after 8. Let your child say the next word."},{"t":"There are 5 birds on a fence. 2 fly away. How many are left?","a":"3","help":"This practises taking away. Let your child hold up 5 fingers and fold down 2 themselves. Ask how many are still standing."},{"t":"Which number is one more than 6?","a":"7","help":"This practises \"one more\". Count the dots on the screen together, then ask what number comes next."},{"t":"There are 3 red apples and 2 green apples. How many apples are there in all?","a":"5","help":"This practises putting two groups together. Point at each apple as your child counts. If they start again at 1, show them they can keep counting on from 3."}]},{"name":"Shapes and sorting","grade":0,"qs":[{"t":"Which shape has 3 sides?","a":"Triangle","help":"This practises counting sides. Ask your child to trace each shape with a finger and count the straight edges out loud."},{"t":"How many sides does a square have?","a":"4","help":"This practises counting sides carefully. Ask where they started counting, so no side gets counted twice."},{"t":"Which one does NOT have straight sides?","a":"Circle","help":"This practises telling curved from straight. Ask your child to trace each shape and tell you when their finger turns a corner."},{"t":"How many corners does a triangle have?","a":"3","help":"This practises finding corners. Ask your child to touch each pointy place on the triangle and count as they go."},{"t":"Which of these is shaped like a circle?","a":"A plate","help":"This practises matching real things to shapes. Ask what shape each object is, and whether it has corners."}]},{"name":"Adding and subtracting to 20","grade":1,"qs":[{"t":"What is 8 + 5?","a":"13","help":"This practises making 10 to add. Ask how many more 8 needs to make 10, then how many of the 5 are left over."},{"t":"Which one equals 14?","a":"9 + 5","help":"This practises checking sums. Let your child work out each choice one at a time. Ask them to show you how they know."},{"t":"What is 15 − 7?","a":"8","help":"This practises subtracting by counting up. Ask how far it is from 7 to 10, then from 10 to 15."},{"t":"Tom had some marbles. He got 6 more. Now he has 13. How many did he start with?","a":"7","help":"This practises finding a missing start number. Ask: what number plus 6 makes 13? Let your child try numbers until one works."},{"t":"Lily has 9 crayons. Her friend gives her 4 more. How many crayons does she have now?","a":"13","help":"This practises adding by making 10. Ask how many more 9 needs to make 10, then how many are left to add after that."}]},{"name":"Tens and ones","grade":1,"qs":[{"t":"In the number 47, what does the 4 mean?","a":"4 tens","help":"This practises place value. Ask your child to name the two places in 47, starting from the right."},{"t":"Which number is 10 more than 32?","a":"42","help":"This practises adding a ten. Ask which digit changes when you add 10, and which digit stays the same."},{"t":"Which is bigger: 58 or 85?","a":"85","help":"This practises comparing numbers. Ask how many tens each number has before looking at the ones."},{"t":"What is 40 + 7?","a":"47","help":"This practises tens and ones. Ask how many tens are in 40 and how many ones are in 7."},{"t":"Which number has 2 tens and 6 ones?","a":"26","help":"This practises building a number. Ask your child to say how many tens, then how many ones, then find the number that matches."}]},{"name":"Place value to 1,000","grade":2,"qs":[{"t":"In the number 472, what does the 4 mean?","a":"4 hundreds","help":"This practises place value. Ask your child to name each place, starting from the right: ones, tens, hundreds."},{"t":"What is 300 + 60 + 8?","a":"368","help":"This practises building a number from its parts. Ask which part is the hundreds, which is the tens, and which is the ones."},{"t":"Which number is greater: 519 or 591?","a":"591","help":"This practises comparing big numbers. Ask your child to compare the hundreds first, then the tens."},{"t":"What is 245 + 130?","a":"375","help":"This practises adding by place. Ask your child to add the hundreds, then the tens, then the ones, one at a time."},{"t":"What is 400 + 25?","a":"425","help":"This practises place value in adding. Ask how many hundreds, tens and ones are in each number before putting them together."}]},{"name":"Two-step problems","grade":2,"qs":[{"t":"Ava has 35 stickers. She gets 18 more, then gives 12 away. How many does she have now?","a":"41","help":"This practises two-step word problems. Ask what happened first and what happened next. Let your child do one step at a time."},{"t":"There are 24 apples in a box. 3 boxes are opened and 15 apples are eaten. How many are left?","a":"57","help":"This practises doing steps in order. Ask how many apples there were in the 3 boxes before any were eaten."},{"t":"What is 46 + 29?","a":"75","help":"This practises adding with friendly numbers. Ask what number 29 is close to, and how that could make it easier."},{"t":"Ben read 18 pages on Monday and 25 pages on Tuesday. His book has 60 pages. How many are left?","a":"17","help":"This practises two-step word problems. Ask how many pages Ben read altogether before thinking about what is left."},{"t":"Max has 30 cards. He gives 8 to his sister, then buys 10 more. How many cards does he have now?","a":"32","help":"This practises two-step word problems. Ask what happened first and what happened next, and let your child work out each step."}]},{"name":"What multiplication means","grade":3,"qs":[{"t":"Which one matches 4 × 6?","a":"4 groups of 6","help":"This practises what multiplication means. Ask your child to draw 4 circles with 6 dots in each, then find the option that matches."},{"t":"Write a multiplication for: 5 bags with 3 apples in each.","a":"5 × 3","help":"This practises writing a multiplication. Ask which two numbers are in the sentence. Either order is correct."},{"t":"What is 24 ÷ 6?","a":"4","help":"This practises division as \"how many fit\". Ask your child to count up by 6s and keep track of how many jumps it takes."},{"t":"28 cookies are shared equally into 4 boxes. What does 28 ÷ 4 tell you?","a":"How many cookies go in each box","help":"This practises what a division finds. Ask what you already know (boxes and cookies) and what is still missing."},{"t":"There are 7 rows of chairs with 5 chairs in each row. How many chairs are there?","a":"35","help":"This practises equal groups. Ask how many groups there are and how many are in each, then which operation joins equal groups."}]},{"name":"Fractions","grade":3,"qs":[{"t":"A pizza is cut into 4 equal pieces. You eat 1 piece. What fraction did you eat?","a":"1/4","help":"This practises naming fractions. Ask how many equal pieces make the whole pizza, and how many were eaten."},{"t":"Which is bigger: 1/2 or 1/4?","a":"1/2","help":"This practises comparing fractions. Ask: if you cut a cake into more pieces, does each piece get bigger or smaller?"},{"t":"2/4 is the same size as which fraction?","a":"1/2","help":"This practises equal fractions. Draw 4 equal parts, shade 2, and ask your child how much of the whole is shaded."},{"t":"A number line from 0 to 1 is split into 3 equal parts. Write the fraction at the first mark.","a":"1/3","help":"This practises fractions on a number line. Ask how many equal jumps go from 0 to 1, and how many jumps the first mark is."},{"t":"Which is bigger: 3/8 or 5/8?","a":"5/8","help":"This practises comparing fractions with the same bottom number. Ask whether the pieces are the same size, then which has more pieces."}]},{"name":"Multiplying bigger numbers","grade":4,"qs":[{"t":"Write what 6 × 34 equals.","a":"204","help":"This practises breaking a number apart to multiply. Ask your child to split 34 into tens and ones and multiply each part."},{"t":"Which pair are both factors of 36?","a":"4 and 9","help":"This practises factors. Ask your child to divide 36 by each number in a pair and check for a remainder."},{"t":"Is 51 a prime number?","a":"No, it has other factors","help":"This practises prime numbers. Ask your child to try dividing 51 by 2, 3, 5 and 7."},{"t":"A room is 23 feet long and 7 feet wide. Which expression gives its area?","a":"23 × 7","help":"This practises area. Ask whether area covers the whole floor or just the edge, and what operation finds it."},{"t":"A school buys 7 boxes of 48 pencils. How many pencils is that?","a":"336","help":"This practises multiplying a big number. Ask your child to split 48 into tens and ones, multiply each by 7, then add."}]},{"name":"Fractions and decimals","grade":4,"qs":[{"t":"Which is bigger: 3/4 or 2/3?","a":"3/4","help":"This practises comparing fractions. Ask your child to find a bottom number that both 4 and 3 go into."},{"t":"Write 1/4 as a decimal.","a":"0.25","help":"This practises fractions as decimals. Ask how many cents are in a quarter of a dollar."},{"t":"Which is bigger: 0.7 or 0.65?","a":"0.7","help":"This practises comparing decimals. Ask your child to add a zero to 0.7 so both numbers have the same length."},{"t":"What is 2/5 as a decimal?","a":"0.4","help":"This practises fractions as decimals. Ask your child to change fifths into tenths first."},{"t":"Write 7/10 as a decimal.","a":"0.7","help":"This practises tenths as decimals. Ask which place after the decimal point is the tenths place."}]},{"name":"Expressions","grade":5,"qs":[{"t":"Write an expression for: 4 times the sum of 23 and 17.","a":"4 × (23 + 17)","help":"This practises writing expressions. Ask which part has to happen first, and how to show that in writing."},{"t":"Which sentence matches 8 × (50 − 14)?","a":"8 times the difference between 50 and 14","help":"This practises reading expressions. Ask your child to cover what is outside the brackets and say what is left."},{"t":"Is 6 × (45 + 12) greater than, less than, or equal to 45 + 12?","a":"Greater than","help":"This practises comparing without calculating. Ask how many groups of (45 + 12) are on each side."},{"t":"Which story matches 4 × (6 + 3)?","a":"4 bags, each with 6 red and 3 blue marbles","help":"This practises matching a story to an expression. Ask where the 3 is in each story: inside each bag, or added at the end."},{"t":"Write your own story for 5 × (12 + 8).","a":"Their own story, checked against three tests","help":"This practises writing a story for an expression. Read the three checks together after your child writes their story."}]},{"name":"Multi-step problems","grade":5,"qs":[{"t":"8 trays of 12 muffins. She sells 54. How many are left?","a":"42","help":"This practises multi-step problems. Ask what has to be worked out before anything can be taken away."},{"t":"24 students in 4 teams, 5 markers per team. Write an expression for the markers.","a":"4 × 5","help":"This practises spotting numbers you do not need. Ask who gets the markers: students or teams?"},{"t":"3 books at $7 and 2 pens at $4. How much did she spend?","a":"$29","help":"This practises multi-step problems. Ask your child to work out the books and the pens separately first."},{"t":"246 students, 118 on a trip, the rest split between 2 rooms. How many in each?","a":"64","help":"This practises multi-step problems. Ask how many students are still at school before splitting them into rooms."},{"t":"96 eggs in cartons of 12, 5 cartons sold. How many cartons are left?","a":"3","help":"This practises multi-step problems. Ask what is being sold, eggs or cartons, and how many cartons there are to start."}]},{"name":"Ratios and rates","grade":6,"qs":[{"t":"3 cups of flour to 2 cups of sugar. What is the ratio of flour to sugar?","a":"3 to 2","help":"This practises ratios. Ask which ingredient was named first, and whether the order matters."},{"t":"180 miles on 6 gallons. How many miles per gallon?","a":"30","help":"This practises unit rates. Ask what \"per gallon\" means: for one gallon or for six?"},{"t":"12 pencils cost $3. What would 20 pencils cost?","a":"$5","help":"This practises unit rates. Ask your child to find the price of one pencil first."},{"t":"Which is the better buy: 4 lb for $10, or 6 lb for $14.40?","a":"6 lb for $14.40","help":"This practises comparing unit prices. Ask your child to find the price of one pound for each bag."},{"t":"Cats to dogs is 2 to 5. There are 10 cats. How many dogs?","a":"25","help":"This practises equivalent ratios. Ask what 2 was multiplied by to get 10, and whether the other part changes the same way."}]},{"name":"Dividing fractions","grade":6,"qs":[{"t":"How many 1/4-cup scoops fit into 2 cups?","a":"8","help":"This practises dividing by a fraction. Ask how many quarter-cups fit in one cup first."},{"t":"Write what 3 ÷ 1/2 equals.","a":"6","help":"This practises dividing by a half. Ask how many halves fit in 1, then in 3."},{"t":"What is 2/3 ÷ 1/6?","a":"4","help":"This practises the dividing rule. Ask your child to flip the second fraction and multiply, then check the answer makes sense."},{"t":"A 6-foot ribbon, 3/4 foot per bow. How many bows?","a":"8","help":"This practises dividing in a word problem. Ask how many 3/4-foot pieces could fit inside 6 feet."},{"t":"Write what 3/4 ÷ 3/8 equals.","a":"2","help":"This practises dividing fractions. Ask your child to write 3/4 in eighths, then count how many 3/8 pieces fit."}]},{"name":"Negatives and proportions","grade":7,"qs":[{"t":"Write what −8 + 3 equals.","a":"−5","help":"This practises adding with negatives. Ask your child to put −8 on a number line and say which way adding moves."},{"t":"It is −4°F and drops 7 degrees. What is it now?","a":"−11°F","help":"This practises subtracting with negatives. Ask which way a drop in temperature moves on a number line."},{"t":"Pairs (2, 6), (4, 12), (5, 15). Is y proportional to x?","a":"Yes, y = 3x","help":"This practises proportions. Ask your child to divide y by x for every pair and compare the results."},{"t":"$24 after a 20% discount. What was the original price?","a":"$30","help":"This practises working back from a discount. Ask what percent of the original price $24 is."},{"t":"A diver at −15 feet swims up 6 feet. Where is she now?","a":"−9 feet","help":"This practises adding with negatives. Ask your child to picture a number line standing up, and which way \"up\" moves."}]},{"name":"Circles and volume","grade":7,"qs":[{"t":"A circle has a radius of 5. What is its area?","a":"25π","help":"This practises circle area. Ask whether the formula uses the radius once or squared."},{"t":"A circle has a diameter of 10. What is its circumference?","a":"10π","help":"This practises circumference. Ask whether the question gives the radius or the diameter."},{"t":"A box is 4 by 3 by 2. Write its volume.","a":"24","help":"This practises volume. Ask how many measurements a box has, and whether they are added or multiplied."},{"t":"If you double the radius, what happens to the area?","a":"It becomes 4 times bigger","help":"This practises how area grows. Ask your child to work out the area for a radius of 1 and of 2, then compare."},{"t":"A cube has 5 cm edges. Write its volume.","a":"125","help":"This practises volume of a cube. Ask how many edges get multiplied, and what you get if you stop after two."}]},{"name":"Equations and slope","grade":8,"qs":[{"t":"Solve for x: 3x + 5 = 20.","a":"5","help":"This practises solving equations. Ask what was done to x last, and how to undo it first."},{"t":"Solve: 4x − 3 = 2x + 9","a":"x = 6","help":"This practises equations with x on both sides. Ask your child to get all the x terms on one side first."},{"t":"A line passes through (2, 3) and (6, 11). What is its slope?","a":"2","help":"This practises slope. Ask how much y went up and how much x went up, then how to compare them."},{"t":"In y = −3x + 7, what happens to y when x goes up by 1?","a":"It goes down 3","help":"This practises reading slope from an equation. Ask your child to try x = 1 and x = 2 and see how y changes."},{"t":"A line has slope 3 and passes through (0, 2). Which equation is it?","a":"y = 3x + 2","help":"This practises writing a line’s equation. Ask which number is the slope and where the line crosses the y-axis."}]},{"name":"Right triangles","grade":8,"qs":[{"t":"Legs of 3 and 4. Write the hypotenuse.","a":"5","help":"This practises the Pythagorean theorem. Ask your child to square both legs, add them, then find what number squared gives that total."},{"t":"Legs of 6 and 8. What is the hypotenuse?","a":"10","help":"This practises the Pythagorean theorem. Ask why adding the two legs is not the same as using the theorem."},{"t":"Which set of three sides makes a right triangle?","a":"5, 12, 13","help":"This practises testing for a right triangle. Ask your child to square all three numbers and compare."},{"t":"A 13-foot ladder, foot 5 feet from a wall. How high does it reach?","a":"12","help":"This practises finding a missing leg. Ask which side is the ladder, and whether you add or subtract the squares."},{"t":"A TV is 12 inches tall and 16 wide. Write its diagonal.","a":"20","help":"This practises the Pythagorean theorem. Ask your child to draw the screen and its diagonal, and say which side is the longest."}]}];
+const gl = g => g === 0 ? 'Kindergarten' : 'Grade ' + g;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let seed = 12081;
+const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const newPin = () => String(1000 + Math.floor(rnd() * 9000));
+let nextId = 1;
+const kid = (name, grade) => ({ id: nextId++, name, grade, pin: newPin(), on: true, work: [] });
+// ---------- dates (local days, never UTC) ----------
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const TODAY = day0(new Date());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const WEEK_END = addDays(TODAY, 6); // the next 7 days, today included
+const fmt = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const toVal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fromVal = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const DEFAULT_DUE = addDays(TODAY, 3);
+function status(a) {
+  if (a.done) return a.doneOn > a.due ? { cls: 'wait', t: 'Turned in late' } : { cls: 'on', t: 'Done' };
+  if (a.due < TODAY) { const n = Math.round((TODAY - a.due) / 864e5); return { cls: 'late', t: 'Late · ' + n + ' day' + (n === 1 ? '' : 's') }; }
+  if (+a.due === +TODAY) return { cls: 'due', t: 'Due today' };
+  return { cls: 'due', t: 'Due ' + fmt(a.due) };
+}
+const setsFor = g => SETS.map((s, i) => ({ s, i })).filter(x => x.s.grade === g);
 
-  /* ---------- the picker. Choices live in memory only; nothing is stored. ---------- */
-  // Kindergarten through Grade 8 — all of elementary and all of middle school.
-  // 0 means Kindergarten.
-  var GRADES = [0, 1, 2, 3, 4, 5, 6, 7, 8];
-  function gradeLabel(n) { return n === 0 ? 'Kindergarten' : 'Grade ' + n; }
-  // The programme list, taken from IXL's own published list of maths textbook
-  // skill plans (elementary + middle grades) on 12 Oct 2026. Not invented here.
-  var PROGRAMS = [
-    { id: 'agilemind',    label: 'Agile Mind' },
-    { id: 'ampdesmos',    label: 'Amplify Desmos Math' },
-    { id: 'amplify',      label: 'Amplify Math' },
-    { id: 'bigideas',     label: 'Big Ideas Math' },
-    { id: 'bigideas14',   label: 'Big Ideas Math (2014)' },
-    { id: 'bigideas19',   label: 'Big Ideas Math (2019)' },
-    { id: 'bridges',      label: 'Bridges in Mathematics' },
-    { id: 'carnegie11',   label: 'Carnegie Learning Math (2011)' },
-    { id: 'carnegie18',   label: 'Carnegie Learning Math (2018)' },
-    { id: 'carnegie22',   label: 'Carnegie Learning Math (2022)' },
-    { id: 'cmp4',         label: 'CMP4' },
-    { id: 'cmp3',         label: 'Connected Mathematics 3' },
-    { id: 'midschool',    label: 'Core Curriculum by MidSchoolMath' },
-    { id: 'cpm',          label: 'CPM Core Connections' },
-    { id: 'digits',       label: 'Digits' },
-    { id: 'dimensions',   label: 'Dimensions Math' },
-    { id: 'edgems',       label: 'EdGems Math' },
-    { id: 'engageny',     label: 'EngageNY Math' },
-    { id: 'envision',     label: 'enVision Mathematics' },
-    { id: 'envision24',   label: 'enVision Mathematics (2024)' },
-    { id: 'envisionplus', label: 'enVision+ Mathematics (2027)' },
-    { id: 'envision20',   label: 'enVisionMATH 2.0' },
-    { id: 'envision11',   label: 'enVisionMATH (2011)' },
-    { id: 'eureka1',      label: 'Eureka Math' },
-    { id: 'eureka2',      label: 'Eureka Math²' },
-    { id: 'everyday',     label: 'Everyday Mathematics' },
-    { id: 'experience',   label: 'Experience Math' },
-    { id: 'glencoe',      label: 'Glencoe Math' },
-    { id: 'gomath',       label: 'GO Math!' },
-    { id: 'gomath11',     label: 'GO Math! (2011)' },
-    { id: 'gomath15',     label: 'GO Math! (2015)' },
-    { id: 'gomath23',     label: 'Go Math! (2023)' },
-    { id: 'iready20',     label: 'i-Ready Classroom Mathematics (2020)' },
-    { id: 'iready24',     label: 'i-Ready Classroom Mathematics (2024)' },
-    { id: 'ibmyp',        label: 'IB Middle Years Programme' },
-    { id: 'imk12',        label: 'IM K-12 Math' },
-    { id: 'imk12360',     label: 'IM K-12 Math v.360' },
-    { id: 'intomath',     label: 'Into Math' },
-    { id: 'investig3',    label: 'Investigations 3' },
-    { id: 'mathandyou',   label: 'Math & YOU' },
-    { id: 'mathconnects', label: 'Math Connects' },
-    { id: 'mathexpr',     label: 'Math Expressions' },
-    { id: 'mathexpr13',   label: 'Math Expressions (2013)' },
-    { id: 'mathfocus',    label: 'Math in Focus' },
-    { id: 'mathfocus13',  label: 'Math in Focus (2013)' },
-    { id: 'mcdougal',     label: 'McDougal Littell Mathematics' },
-    { id: 'mymath',       label: 'My Math' },
-    { id: 'openup',       label: 'Open Up Resources' },
-    { id: 'origo',        label: 'ORIGO Stepping Stones 2.0' },
-    { id: 'oxfordpyp',    label: 'Oxford Mathematics PYP' },
-    { id: 'oxfordmyp',    label: 'Oxford MYP Mathematics' },
-    { id: 'progress',     label: 'Progress in Mathematics' },
-    { id: 'reveal',       label: 'Reveal Math' },
-    { id: 'reveal25',     label: 'Reveal Math (2025)' },
-    { id: 'sadlier',      label: 'Sadlier Math' },
-    { id: 'saxon',        label: 'Saxon Math' },
-    { id: 'springboard',  label: 'SpringBoard Mathematics' },
-    { id: 'stemscopes',   label: 'STEMscopes Math' },
-    { id: 'sumbridge',    label: 'Summer Bridge Activities (2025)' },
-    { id: 'ultimate',     label: 'The Ultimate Math Workbook' },
-    { id: 'zearn',        label: 'Zearn' },
-    { id: 'other',        label: 'Something else' },
-    { id: 'dunno',        label: 'Not sure' }
-  ];
-  var progQuery = '';
-  // The answer sat in the same slot in 21 of 27 choice questions, so a student
-  // could score well by always tapping the top one. This spreads them with a
-  // fixed seed — same order every visit, but no slot worth guessing.
-  (function shuffleOptions() {
-    var seed = 20261013;
-    function rnd() { seed = (seed * 1103515245 + 12345) & 0x7fffffff; return seed / 0x7fffffff; }
-    PACKS.forEach(function (p) {
-      p.qs.forEach(function (q) {
-        if (q.kind !== 'choice') return;
-        var right = q.options[q.correct];
-        for (var i = q.options.length - 1; i > 0; i--) {
-          var j = Math.floor(rnd() * (i + 1));
-          var t = q.options[i]; q.options[i] = q.options[j]; q.options[j] = t;
-        }
-        q.correct = q.options.indexOf(right);
-      });
-    });
-  })();
+// Pretend a student did a set: mostly right, some hints, a few misses.
+function pretendDo(a) {
+  const k = a.kid, base = 0.55 + rnd() * 0.35;
+  a.res = SETS[a.set].qs.map(() => { const hint = rnd() < 0.3; return { ok: rnd() < base + (hint ? 0.1 : 0), hint }; });
+  a.done = true; a.doneOn = a.doneOn || TODAY;
+}
+function assign(k, set, by, due, group) {
+  const a = { kid: k, set, by, due: due || DEFAULT_DUE, group: group || '', done: false, doneOn: null, res: null, open: false };
+  k.work.unshift(a); return a;
+}
 
-  var pickGrade = 5, pickProgram = 'eureka2', pickSet = 0;
-  function setsForGrade(g) {
-    var out = [];
-    for (var i = 0; i < PACKS.length; i++) if (PACKS[i].grade === g) out.push(i);
-    return out;
-  }
+// ---------- made-up people ----------
+const family = [kid('Jordan', 1), kid('Amara', 4)];
+const did = (a, daysAgo) => { a.doneOn = addDays(TODAY, -daysAgo); pretendDo(a); return a; };
+did(assign(family[0], 2, 'Parent', addDays(TODAY, -5)), 6);
+assign(family[0], 3, 'Parent', addDays(TODAY, 2));
+did(assign(family[1], 9, 'Parent', addDays(TODAY, -3)), 2);
+assign(family[1], 8, 'Teacher', addDays(TODAY, -1));
+const klass = ['Leo', 'Priya', 'Sam', 'Nia', 'Diego', 'Hana', 'Omar', 'Grace', 'Mateo', 'Zara', 'Kofi', 'Lily', 'Ravi', 'Ella', 'Malik'].map(n => kid(n, 3));
+// Everyone did "Fractions" last week; a few turned it in late.
+klass.forEach((k, i) => did(assign(k, 7, 'Teacher', addDays(TODAY, -6)), i % 5 === 3 ? 4 : 8));
+// "What multiplication means" was due two days ago: the first eight finished it, the rest are late.
+klass.forEach((k, i) => { const a = assign(k, 6, 'Teacher', addDays(TODAY, -2)); if (i < 8) did(a, 3); });
+klass[5].on = false;
 
-  // A set is chosen by GRADE. The programme you pick does not change the maths:
-  // a Grade 3 multiplication is the same whether the book says enVision or Go Math.
-  // The book changes the order and the wording, not the skill — so one set per
-  // grade serves every programme, and we say so rather than pretending otherwise.
-  function matchIndex() {
-    var list = setsForGrade(pickGrade);
-    if (!list.length) return -1;
-    if (pickSet >= list.length) pickSet = 0;
-    return list[pickSet];
-  }
-  function gradeReviewed(grade) {
-    for (var i = 0; i < PACKS.length; i++) {
-      if (PACKS[i].grade === grade) return !!PACKS[i].reviewed;
-    }
-    return false;
-  }
-
-  var pk = 0, at = 0, started = false, finished = false;
-  var state = PACKS.map(function (p) { return p.qs.map(function () { return { hint: 0, checked: false, right: false, pick: -1, text: '' }; }); });
-  var fmt = function (n) { return n.toLocaleString('en-US'); };
-  function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]; }); }
-
-  function normalize(s) {
-    return String(s).toLowerCase().replace(/\s+/g, '')
-      .replace(/[*xX·]/g, '×')
-      .replace(/[\[\{]/g, '(').replace(/[\]\}]/g, ')')
-      .replace(/[−–—]/g, '-');
-  }
-
-  function renderPicker() {
-    var g = document.getElementById('optGrade');
-    var p = document.getElementById('optProg');
-    g.innerHTML = ''; p.innerHTML = '';
-
-    GRADES.forEach(function (n) {
-      var b = document.createElement('button');
-      b.className = 'opt'; b.type = 'button';
-      b.appendChild(document.createTextNode(gradeLabel(n)));
-      b.setAttribute('aria-pressed', n === pickGrade ? 'true' : 'false');
-      b.addEventListener('click', function () { pickGrade = n; pickSet = 0; applyPick(); });
-      g.appendChild(b);
-    });
-
-    var q = progQuery.toLowerCase().replace(/[^a-z0-9]/g, '');
-    var shown = PROGRAMS.filter(function (o) {
-      if (!q) return true;
-      if (o.id === 'other' || o.id === 'dunno' || o.id === pickProgram) return true;
-      return o.label.toLowerCase().replace(/[^a-z0-9]/g, '').indexOf(q) >= 0;
-    });
-    var realHits = shown.filter(function (o) { return o.id !== 'other' && o.id !== 'dunno'; }).length;
-    document.getElementById('progNone').hidden = !(q && realHits === 0);
-
-    shown.forEach(function (o) {
-      var b = document.createElement('button');
-      b.className = 'opt'; b.type = 'button';
-      b.appendChild(document.createTextNode(o.label));
-      b.setAttribute('aria-pressed', o.id === pickProgram ? 'true' : 'false');
-      b.addEventListener('click', function () { pickProgram = o.id; applyPick(); });
-      p.appendChild(b);
-    });
-  }
-
-  function renderSets() {
-    var list = setsForGrade(pickGrade), f = document.getElementById('fieldSet'), c = document.getElementById('optSet');
-    f.hidden = (list.length < 2);
-    c.innerHTML = '';
-    if (list.length < 2) return;
-    list.forEach(function (idx, j) {
-      var b = document.createElement('button');
-      b.className = 'opt'; b.type = 'button';
-      if (PACKS[idx].reviewed) { var d = document.createElement('span'); d.className = 'dot'; b.appendChild(d); }
-      b.appendChild(document.createTextNode(PACKS[idx].name));
-      b.setAttribute('aria-pressed', j === pickSet ? 'true' : 'false');
-      b.addEventListener('click', function () { pickSet = j; applyPick(); });
-      c.appendChild(b);
-    });
-  }
-
-  function applyPick() {
-    var i = matchIndex();
-    document.getElementById('matched').hidden = (i < 0);
-    document.getElementById('unmatched').hidden = (i >= 0);
-    if (i >= 0 && i !== pk) { pk = i; at = 0; started = false; }
-    renderPicker();
-    renderSets();
-  }
-
-  /* ---------- question count, written once, from the data ---------- */
-  (function () {
-    var n = PACKS[0].qs.length;
-    var set = function (sel, val) {
-      Array.prototype.forEach.call(document.querySelectorAll(sel), function (el) { el.textContent = val; });
-    };
-    set('.qnum-n', n);
-    set('.qmins', n * 3);
-  })();
-
-  /* ---------- practice ---------- */
-  function renderDots() {
-    var d = document.getElementById('dots');
-    d.innerHTML = '';
-    PACKS[pk].qs.forEach(function (_, i) {
-      var b = document.createElement('button');
-      b.className = 'dot' + (state[pk][i].right ? ' done' : '');
-      b.setAttribute('role', 'tab');
-      b.setAttribute('aria-current', i === at ? 'true' : 'false');
-      b.setAttribute('aria-label', 'Question ' + (i + 1) + (state[pk][i].right ? ', done' : ''));
-      b.addEventListener('click', function () { at = i; render(); });
-      d.appendChild(b);
-    });
-  }
-
-  // Says plainly which of the two kinds of set you are looking at. A set nobody
-  // has checked yet says so, on the page, above the question. No small print.
-
-  /* ---------- pictures, for the two sets whose readers cannot read yet ----------
-     Every one of these is a counting picture: it shows the situation, never the
-     answer. A child still has to count, compare or work something out. ------- */
-  function dots(xs, y, r, cls) {
-    return xs.map(function (x) {
-      return '<circle cx="' + x + '" cy="' + y + '" r="' + (r || 11) + '" class="' + (cls || 'd') + '"/>';
-    }).join('');
-  }
-  function bird(x, y, flying) {
-    var g = '<g><ellipse cx="' + x + '" cy="' + y + '" rx="11" ry="8" class="d"/>' +
-            '<circle cx="' + (x + 9) + '" cy="' + (y - 7) + '" r="5" class="d"/>' +
-            '<path d="M' + (x + 14) + ' ' + (y - 7) + ' l6 2 -6 2z" class="d"/>' +
-            '<path d="M' + (x - 4) + ' ' + (y - 3) + ' q6 -7 12 0" class="ln"/>';
-    if (flying) {
-      g += '<path d="M' + (x - 26) + ' ' + (y + 4) + ' h10 M' + (x - 24) + ' ' + (y + 12) + ' h14" class="faint"/>';
-    }
-    return g + '</g>';
-  }
-  function svg(vb, inner, label) {
-    return '<div class="art"><svg viewBox="' + vb + '" role="img" aria-label="' + label + '">' + inner + '</svg></div>';
-  }
-
-  var ART = {
-    // K1 — two groups, deliberately clustered so they must be counted, not
-    // just compared by length. Lining them up is what the hint asks for.
-    shapes3: function () {
-      return svg('0 0 340 110',
-        '<path d="M52 86 L26 26 L78 26 Z" class="ln"/>' +
-        '<rect x="128" y="30" width="56" height="56" class="ln"/>' +
-        '<circle cx="268" cy="58" r="28" class="ln"/>',
-        'A triangle, a square and a circle, side by side.');
-    },
-    square4: function () {
-      return svg('0 0 340 110',
-        '<rect x="128" y="22" width="68" height="68" class="ln"/>' +
-        '<circle cx="128" cy="22" r="5" class="d"/><circle cx="196" cy="22" r="5" class="d"/>' +
-        '<circle cx="196" cy="90" r="5" class="d"/><circle cx="128" cy="90" r="5" class="d"/>',
-        'A square with a dot marked at each of its four corners.');
-    },
-    tri3: function () {
-      return svg('0 0 340 110',
-        '<path d="M162 90 L130 26 L196 26 Z" class="ln"/>' +
-        '<circle cx="162" cy="90" r="5" class="d"/><circle cx="130" cy="26" r="5" class="d"/>' +
-        '<circle cx="196" cy="26" r="5" class="d"/>',
-        'A triangle with a dot marked at each corner.');
-    },
-    tensones47: function () {
-      var s = '', i, j;
-      for (i = 0; i < 4; i++) {
-        s += '<rect x="' + (20 + i * 34) + '" y="18" width="22" height="70" class="ln"/>';
-        for (j = 0; j < 7; j++) s += '<path d="M' + (20 + i * 34) + ' ' + (28 + j * 10) + ' h22" class="faint"/>';
-      }
-      s += '<path d="M176 14 V92" class="faint"/>';
-      s += dots([200, 226, 252, 278, 304], 34, 9) + dots([200, 226], 64, 9);
-      return svg('0 0 340 105', s, 'Four tall blocks of ten, and seven single ones beside them.');
-    },
-    frac14: function () {
-      return svg('0 0 340 118',
-        '<circle cx="170" cy="58" r="46" class="ln"/>' +
-        '<path d="M170 58 L170 12 M170 58 L216 58 M170 58 L170 104 M170 58 L124 58" class="ln"/>' +
-        '<path d="M170 58 L170 12 A46 46 0 0 1 216 58 Z" class="d"/>',
-        'A circle cut into four equal pieces, with one piece shaded.');
-    },
-    halfquarter: function () {
-      return svg('0 0 340 120',
-        '<rect x="18" y="26" width="130" height="58" class="ln"/>' +
-        '<path d="M83 26 V84" class="ln"/>' +
-        '<text x="68" y="110" class="lbl">halves</text>' +
-        '<rect x="192" y="26" width="130" height="58" class="ln"/>' +
-        '<path d="M224.5 26 V84 M257 26 V84 M289.5 26 V84" class="ln"/>' +
-        '<text x="234" y="110" class="lbl">quarters</text>',
-        'One bar split into two equal parts, and an identical bar split into four.');
-    },
-    tri345: function () {
-      return svg('0 0 340 120',
-        '<path d="M70 96 L190 96 L190 26 Z" class="ln"/>' +
-        '<path d="M176 96 V82 H190" class="faint"/>' +
-        '<text x="118" y="114" class="cap">4</text>' +
-        '<text x="200" y="66" class="cap">3</text>' +
-        '<text x="112" y="52" class="cap">?</text>',
-        'A right triangle with legs labelled 4 and 3, and the sloping side marked with a question mark.');
-    },
-    stickers: function () {
-      return svg('0 0 340 125',
-        '<text x="22" y="18" class="cap">Sam</text>' +
-        dots([30, 62, 94, 126], 48) + dots([30, 62, 94], 84) +
-        '<path d="M178 10 V118" class="faint"/>' +
-        '<text x="206" y="18" class="cap">Mia</text>' +
-        dots([214, 246], 48) + dots([214, 246], 84),
-        'Sam has a group of stickers and Mia has a smaller group of stickers.');
-    },
-    // K2 — the next tick is marked but not named. Counting is the skill.
-    after8: function () {
-      var xs = [20, 80, 140, 200, 260, 320], lab = ['5', '6', '7', '8'];
-      var s = '<path d="M14 55 H326" class="ln"/>';
-      xs.forEach(function (x) { s += '<path d="M' + x + ' 46 V64" class="ln"/>'; });
-      lab.forEach(function (t, i) { s += '<text x="' + (xs[i] - 4) + '" y="84" class="lbl">' + t + '</text>'; });
-      s += '<text x="254" y="34" class="cap">?</text>';
-      return svg('0 0 340 95', s, 'A number line labelled 5, 6, 7, 8, with a question mark above the next mark.');
-    },
-    // K3 — all five birds are drawn. Two are leaving. Count the ones left.
-    birds: function () {
-      return svg('0 0 340 125',
-        '<path d="M14 92 H250 M14 108 H250" class="ln"/><path d="M44 84 V122 M132 84 V122 M220 84 V122" class="ln"/>' +
-        bird(50, 84) + bird(110, 84) + bird(170, 84) +
-        bird(258, 44, true) + bird(306, 22, true),
-        'Five birds. Three are sitting on a fence and two are flying away.');
-    },
-    onemore6: function () {
-      return svg('0 0 340 70',
-        dots([26, 62, 98, 134, 170, 206], 36) +
-        '<circle cx="256" cy="36" r="11" class="dq"/><text x="286" y="42" class="cap">?</text>',
-        'Six counters in a row, then one empty dashed circle.');
-    },
-    threetwo: function () {
-      return svg('0 0 340 80',
-        '<text x="52" y="22" class="cap">3</text>' + dots([30, 66, 102], 50) +
-        '<path d="M160 10 V72" class="faint"/>' +
-        '<text x="216" y="22" class="cap">2</text>' + dots([202, 238], 50),
-        'A group of three counters and a group of two counters.');
-    },
-    // G1 — the ten-frame is the standard tool for "make ten", which is what
-    // the hint tells them to do. Eight filled, two empty, five loose.
-    tenframe8: function () {
-      var s = '', c = 30, ox = 18, oy = 20;
-      for (var r = 0; r < 2; r++) for (var i = 0; i < 5; i++) {
-        s += '<rect x="' + (ox + i * c) + '" y="' + (oy + r * c) + '" width="' + c + '" height="' + c + '" class="faint"/>';
-      }
-      var filled = [[0,0],[1,0],[2,0],[3,0],[4,0],[0,1],[1,1],[2,1]];
-      filled.forEach(function (p) {
-        s += '<circle cx="' + (ox + p[0] * c + c / 2) + '" cy="' + (oy + p[1] * c + c / 2) + '" r="10" class="d"/>';
-      });
-      s += '<path d="M182 20 V80" class="faint"/>';
-      s += dots([204, 232, 260, 288, 316], 50, 10);
-      return svg('0 0 340 95', s, 'A ten-frame with eight counters in it, and five loose counters beside it.');
-    },
-    // G1 — 7 and 15 are marked. The jumps between them are NOT drawn; that is
-    // the part the student is being asked to do.
-    numline15: function () {
-      var s = '<path d="M14 52 H326" class="ln"/>';
-      for (var i = 0; i <= 20; i++) {
-        var x = 20 + i * 15, big = (i % 5 === 0);
-        s += '<path d="M' + x + ' ' + (big ? 42 : 46) + ' V' + (big ? 62 : 58) + '" class="' + (big ? 'ln' : 'faint') + '"/>';
-        if (big) s += '<text x="' + (x - 6) + '" y="80" class="lbl">' + i + '</text>';
-      }
-      s += '<circle cx="125" cy="52" r="7" class="d"/><text x="118" y="28" class="cap">7</text>';
-      s += '<circle cx="245" cy="52" r="7" class="d"/><text x="236" y="28" class="cap">15</text>';
-      return svg('0 0 340 90', s, 'A number line from 0 to 20 with 7 and 15 marked on it.');
-    },
-    // G1 — part, part, whole. The missing part is the question.
-    bar13: function () {
-      return svg('0 0 340 112',
-        '<rect x="18" y="16" width="304" height="34" class="faint"/>' +
-        '<text x="160" y="39" class="cap">13</text>' +
-        '<rect x="18" y="62" width="168" height="34" class="faint"/>' +
-        '<text x="98" y="85" class="cap">?</text>' +
-        '<rect x="186" y="62" width="136" height="34" class="faint"/>' +
-        '<text x="250" y="85" class="cap">6</text>',
-        'A bar showing a total of 13, split into one unknown part and a part of 6.');
-    },
-    ninefour: function () {
-      return svg('0 0 340 92',
-        '<text x="78" y="20" class="cap">9</text>' +
-        dots([26, 58, 90, 122, 154], 44, 10) + dots([26, 58, 90, 122], 74, 10) +
-        '<path d="M190 10 V86" class="faint"/>' +
-        '<text x="250" y="20" class="cap">4</text>' +
-        dots([232, 264], 44, 10) + dots([232, 264], 74, 10),
-        'A group of nine counters and a group of four counters.');
-    }
-  };
-
-  function renderStatus() {
-    var pack = PACKS[pk];
-    var el = document.getElementById('statusBar');
-    var aloud = pack.readaloud
-      ? '<div class="status draft"><span class="tag">Read aloud</span><span>' +
-        '<b>This set needs a grown-up.</b> The questions are written out in words, and most children this age cannot read them on their own yet. Sit with them and read each one out loud.</span></div>'
-      : '';
-    if (pack.reviewed) {
-      el.innerHTML = aloud + '<div class="status ok"><span class="tag">Checked</span>' +
-        '<span><b>' + esc(gradeLabel(pack.grade)) + ' · ' + esc(pack.name) + '.</b> ' +
-        'Every answer in this set was worked out again by hand by a person, and every hint was read by someone who did not write it.</span></div>';
-    } else {
-      el.innerHTML = aloud + '<div class="status draft"><span class="tag">Draft</span>' +
-        '<span><b>' + esc(gradeLabel(pack.grade)) + ' · ' + esc(pack.name) + '.</b> ' +
-        'The arithmetic in this set was checked by machine, but no person has read it through yet. Use it — and if something is wrong or confusing, that is worth telling us.</span></div>';
-    }
-  }
-
-  // The finish screen. It counts what went right, but it does not score the
-  // student or keep anything \u2014 close the tab and all of this is gone.
-  function renderFinish() {
-    var pack = PACKS[pk], N = pack.qs.length, s = state[pk];
-    var right = 0, hinted = 0, i;
-    for (i = 0; i < N; i++) { if (s[i].right) right++; if (s[i].hint > 0) hinted++; }
-    var hh = '<p class="qnum">Finished</p>';
-    hh += '<h1>That\u2019s the whole set.</h1>';
-    hh += '<p class="goal">' + esc(pack.name) + ' \u00b7 ' + esc(gradeLabel(pack.grade)) + '</p>';
-    hh += '<div class="finish">';
-    hh += '<p><b>' + right + ' of ' + N + '</b> came out right.</p>';
-    hh += '<p><b>' + hinted + '</b> of them you used a hint on' + (hinted ? ' \u2014 that is the hints doing their job, not a mark against you.' : '. ') + '</p>';
-    hh += '<p class="gone">None of this is saved. Close the tab and it is gone \u2014 we never knew who you were.</p>';
-    hh += '</div>';
-    hh += '<div class="row">';
-    hh += '<button class="btn primary" id="again">Do this set again</button>';
-    hh += '<button class="btn" id="another">Pick a different set</button>';
-    hh += '</div>';
-    document.getElementById('card').innerHTML = hh;
-    renderStatus();
-    renderDots();
-    document.getElementById('again').addEventListener('click', function () {
-      state[pk] = PACKS[pk].qs.map(function () { return { hint: 0, checked: false, right: false, pick: -1, text: '' }; });
-      finished = false; at = 0; render(); window.scrollTo({ top: 0 });
-    });
-    document.getElementById('another').addEventListener('click', function () {
-      finished = false; go('setup', true);
-    });
-  }
-
-  function render() {
-    if (finished) { renderFinish(); return; }
-    var pack = PACKS[pk], q = pack.qs[at], st = state[pk][at], N = pack.qs.length;
-    var h = '';
-
-    h += '<p class="qnum">Question ' + (at + 1) + ' of ' + N + '</p>';
-    h += '<h1>' + esc(q.title) + '</h1>';
-    h += '<p class="goal">' + esc(q.note || pack.goal) + '</p>';
-    if (q.note) { h += '<p class="learn"><b>What this set is for:</b> ' + esc(pack.goal) + '</p>'; }
-    if (q.art && ART[q.art]) { h += ART[q.art](); }
-
-    if (q.kind === 'expr') {
-      h += '<div class="step"><p class="steplabel">Your expression</p>';
-      h += '<div class="exprbox"><input type="text" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="type it here" aria-label="Your expression"></div>';
-      h += '<div class="keys">';
-      ['(', ')', '×', '+', '−'].forEach(function (k) { h += '<button class="key" data-k="' + k + '" type="button">' + k + '</button>'; });
-      h += '</div></div>';
-
-    } else if (q.kind === 'open') {
-      h += '<div class="step"><p class="steplabel">Your story</p>';
-      h += '<div class="exprbox"><textarea id="answer" rows="5" placeholder="Write your word problem here…" aria-label="Your word problem"></textarea></div></div>';
-
-    } else if (q.kind === 'choice') {
-      h += '<div class="step"><div class="choices">';
-      q.options.forEach(function (o, i) {
-        h += '<button class="choice" data-i="' + i + '" aria-pressed="' + (st.pick === i ? 'true' : 'false') + '">' + esc(o) + '</button>';
-      });
-      h += '</div></div>';
-    }
-
-    h += '<div class="row">';
-    h += '<button class="btn primary" id="check">Check my answer</button>';
-    h += '<button class="btn hint" id="hintbtn">' + (st.hint === 0 ? 'I’m stuck — give me a hint' : (st.hint === 1 ? 'Still stuck?' : 'Hints are showing')) + '</button>';
-    if (at < N - 1) h += '<button class="btn" id="next">Next question \u2192</button>';
-    else if (st.checked) h += '<button class="btn" id="done">I\u2019m finished \u2192</button>';
-    h += '</div>';
-
-    if (st.hint > 0) {
-      h += '<div class="hintbox"><b>Hint.</b> ' + esc(q.hint);
-      if (st.hint > 1) h += '<div class="deep"><b>Still stuck?</b> ' + esc(q.deep) + '</div>';
-      h += '</div>';
-    }
-
-    if (st.checked && q.kind === 'open') {
-      h += '<div class="verdict good"><h3>Now mark your own</h3>';
-      h += '<p>Read your story back and tick the ones it passes:</p><ul class="selftest">';
-      q.tests.forEach(function (t) { h += '<li>' + esc(t) + '</li>'; });
-      h += '</ul><div class="model"><b>One that works</b>' + esc(q.model) + '</div>';
-      h += '<p>' + esc(q.why) + '</p></div>';
-    } else if (st.checked) {
-      if (st.right) {
-        h += '<div class="verdict good"><h3>That’s it</h3><p>' + esc(q.why) + '</p></div>';
-      } else {
-        h += '<div class="verdict bad"><h3>Not yet</h3>';
-        if (q.kind === 'expr') {
-          h += '<p>Not that one. Read your expression back from left to right and say what happens first.</p>';
-          h += '<p>Try again — and if you need it, the second hint is there.</p>';
-        } else {
-          h += '<p>Not that one. Read the question once more, then look at your two hints before you pick again.</p>';
-        }
-        h += '</div>';
-      }
-    }
-
-    document.getElementById('card').innerHTML = h;
-    renderStatus();
-    renderDots();
-
-    // Rebuilding the card wipes the box, so put back what they wrote. And the
-    // moment they change it, last time\u2019s verdict stops being about this answer.
-    var ans = document.getElementById('answer');
-    if (ans) {
-      ans.value = st.text || '';
-      ans.addEventListener('input', function () {
-        st.text = ans.value;
-        if (st.checked) {
-          var pos = ans.selectionStart;
-          st.checked = false; st.right = false;
-          render();
-          var a2 = document.getElementById('answer');
-          if (a2) { a2.focus(); try { a2.setSelectionRange(pos, pos); } catch (e) {} }
-        }
-      });
-    }
-
-    var hb = document.getElementById('hintbtn');
-    hb.disabled = st.hint >= 2;
-    hb.addEventListener('click', function () { st.hint = Math.min(2, st.hint + 1); render(); });
-
-    Array.prototype.forEach.call(document.querySelectorAll('button.key'), function (k) {
-      k.addEventListener('click', function () {
-        var inp = document.getElementById('answer');
-        if (!inp) return;
-        var s = inp.selectionStart == null ? inp.value.length : inp.selectionStart;
-        var e = inp.selectionEnd == null ? s : inp.selectionEnd;
-        var ch = k.getAttribute('data-k');
-        inp.value = inp.value.slice(0, s) + ch + inp.value.slice(e);
-        st.text = inp.value;
-        if (st.checked) { st.checked = false; st.right = false; }
-        inp.focus();
-        try { inp.setSelectionRange(s + ch.length, s + ch.length); } catch (err) {}
-      });
-    });
-
-    Array.prototype.forEach.call(document.querySelectorAll('button.choice'), function (c) {
-      c.addEventListener('click', function () {
-        var p = parseInt(c.getAttribute('data-i'), 10);
-        if (st.checked && p !== st.pick) { st.checked = false; st.right = false; }
-        st.pick = p; render();
-      });
-    });
-
-    document.getElementById('check').addEventListener('click', function () {
-      if (q.kind === 'open') {
-        var ta = document.getElementById('answer');
-        if (!ta || !ta.value.trim()) { if (ta) ta.focus(); return; }
-        st.right = true;
-      } else if (q.kind === 'choice') {
-        if (st.pick < 0) return;
-        st.right = (st.pick === q.correct);
-      } else {
-        var el = document.getElementById('answer');
-        if (!el) return;
-        var t = normalize(el.value);
-        if (!t) { el.focus(); return; }
-        st.right = q.accept.some(function (acc) { return normalize(acc) === t; });
-      }
-      st.checked = true;
-      render();
-      var vd = document.querySelector('.verdict');
-      if (vd) vd.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
-    });
-
-    var nx = document.getElementById('next');
-    if (nx) nx.addEventListener('click', function () { at = Math.min(N - 1, at + 1); render(); window.scrollTo({ top: 0, behavior: 'smooth' }); });
-    var dn = document.getElementById('done');
-    if (dn) dn.addEventListener('click', function () { finished = true; render(); window.scrollTo({ top: 0 }); });
-  }
-
-  /* ---------- pages ---------- */
-  var PAGES = [
-    { id: 'home',     label: 'Home' },
-    { id: 'setup',    label: 'Find my questions' },
-    { id: 'practice', label: 'Practice' },
-    { id: 'about',    label: 'About' }
-  ];
-  var page = 'home';
-
-  function go(id, push) {
-    page = id;
-    PAGES.forEach(function (p) { document.getElementById('p-' + p.id).hidden = (p.id !== id); });
-    if (id === 'practice' && !started) { started = true; render(); }
-    renderNav();
-    if (push) { try { history.replaceState(null, '', '#' + id); } catch (e) {} }
-    window.scrollTo({ top: 0 });
-  }
-
-  function renderNav() {
-    var n = document.getElementById('nav');
-    n.innerHTML = '';
-    PAGES.forEach(function (p) {
-      if (p.id === 'setup') return;           // reached by the button, not the nav
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.textContent = p.label;
-      if (p.id === page) b.setAttribute('aria-current', 'page');
-      b.addEventListener('click', function () { go(p.id, true); });
-      n.appendChild(b);
-    });
-  }
-
-  document.getElementById('homelink').addEventListener('click', function () { go('home', true); });
-  document.getElementById('toSetup').addEventListener('click', function () { go('setup', true); });
-  document.getElementById('toPractice').addEventListener('click', function () { go('practice', true); });
-
-  document.getElementById('progFind').addEventListener('input', function (e) {
-    progQuery = e.target.value || '';
-    renderPicker();
+// ---------- the developer account (made-up children only) ----------
+let mine = [], loggedIn = false, loginMsg = '', saveNote = '', dbRef = null, saving = Promise.resolve();
+const packKid = k => ({ id: k.id, name: k.name, grade: k.grade, pin: k.pin, on: k.on,
+  work: k.work.map(a => ({ set: a.set, by: a.by, due: toVal(a.due), group: a.group, done: a.done, doneOn: a.doneOn ? toVal(a.doneOn) : null, res: a.res })) });
+function unpackKid(o) {
+  if (!o || typeof o.name !== 'string') return null;
+  const k = { id: nextId++, name: String(o.name).slice(0, 20), grade: Math.min(8, Math.max(0, +o.grade || 0)), pin: String(o.pin || newPin()).slice(0, 4), on: o.on !== false, work: [] };
+  const yearAgo = addDays(TODAY, -365);
+  (Array.isArray(o.work) ? o.work : []).forEach(w => {
+    if (!SETS[w.set]) return;
+    const d = fromVal(w.doneOn) || fromVal(w.due); if (d && d < yearAgo) return; // results older than one school year are deleted
+    const res = Array.isArray(w.res) && w.res.length === 5 ? w.res.map(x => ({ ok: !!(x && x.ok), hint: !!(x && x.hint) })) : null;
+    k.work.push({ kid: k, set: +w.set, by: w.by === 'Teacher' ? 'Teacher' : 'Parent', due: fromVal(w.due) || DEFAULT_DUE, group: String(w.group || ''),
+      done: !!(w.done && res), doneOn: fromVal(w.doneOn), res, open: false });
   });
+  return k;
+}
+function saveMine() {
+  if (!dbRef) return;
+  const body = { kids: mine.map(packKid), savedAt: new Date().toISOString() };
+  saving = saving.then(() => dbRef.set(body)).then(() => { saveNote = 'Saved.'; }, () => { saveNote = 'Could not save just now. Your last change may not be kept.'; }).then(paintSave);
+}
+function paintSave() { const n = document.getElementById('saveNote'); if (n) n.textContent = saveNote; }
+async function openAccount() {
+  loggedIn = true; page = 'app'; role = 'mine'; mine = []; pick = null; saveNote = 'Loading your account…'; render();
+  let done = false;
+  const timer = setTimeout(() => { if (!done) { saveNote = 'Your saved children can’t be reached yet. Anything you add now may not be saved.'; paintSave(); } }, 10000);
+  try {
+    const db = await claude.use('db'), user = await claude.use('user'), id = user && await user.id();
+    if (!db || !id) throw 0;
+    dbRef = db.doc('data/users/' + id + '/multz');
+    const snap = await dbRef.get();
+    if (snap.exists) { const d = snap.data(); mine = (Array.isArray(d.kids) ? d.kids : []).map(unpackKid).filter(Boolean); }
+    saveNote = mine.length ? 'Your children are loaded. Changes save by themselves.' : 'Your account is empty. Add a child to start. Changes save by themselves.';
+  } catch (e) { dbRef = null; saveNote = 'Saving isn’t available here, so anything you add will clear when you reload.'; }
+  done = true; clearTimeout(timer);
+  if (role === 'mine') { pick = mine[0] || null; render(); }
+}
 
-  applyPick();
-  var start = (location.hash || '').replace('#', '');
-  go(PAGES.some(function (p) { return p.id === start; }) ? start : 'home', false);
+let infoFor = null, delAsk = null;
+let page = 'home', role = 'parent', pick = family[0], tPick = null, classSet = 7, flash = '';
+
+function score(a) { return a.res.filter(r => r.ok).length; }
+
+function reviewList(a) {
+  const set = SETS[a.set];
+  return '<ol class="rev">' + set.qs.map((q, i) => {
+    const r = a.res[i];
+    return '<li class="' + (r.ok ? 'hit' : 'miss') + '"><span class="mk">' + (r.ok ? '✓ Right' : '✗ Missed') + '</span>' +
+      '<span class="sub">Question ' + (i + 1) + (r.hint ? ' · used a hint' : '') + '</span><div>' + esc(q.t) + '</div>' +
+      (r.ok ? '' : '<div class="sub">Right answer: <b>' + esc(q.a) + '</b></div><div class="help"><b>How to help.</b> ' + esc(q.help) + '</div>') +
+      '</li>';
+  }).join('') + '</ol>';
+}
+
+function workList(k) {
+  if (!k.work.length) return '<p class="empty">Nothing assigned yet. Pick a set above.</p>';
+  return k.work.map((a, j) => {
+    const set = SETS[a.set];
+    const st = status(a), who = (a.by === 'Parent' ? 'a parent' : 'the teacher') + (a.group ? ' to the small group “' + esc(a.group) + '”' : '');
+    if (!a.done) return '<div class="asg"><div class="top"><h3>' + esc(set.name) + '</h3><span class="tag ' + st.cls + '">' + st.t + '</span></div>' +
+      '<p class="note">' + gl(set.grade) + ' · due ' + fmt(a.due) + ' · assigned by ' + who + '</p>' +
+      '<div class="row"><button class="btn small" data-act="pretend" data-k="' + k.id + '" data-j="' + j + '">Pretend ' + esc(k.name) + ' did it</button></div></div>';
+    const sc = score(a), hints = a.res.filter(r => r.hint).length;
+    return '<div class="asg"><div class="top"><h3>' + esc(set.name) + '</h3><span class="tag ' + st.cls + '">' + st.t + '</span><span class="score">' + sc + ' of 5</span></div>' +
+      '<div class="meter"><i style="width:' + sc * 20 + '%"></i></div>' +
+      '<p class="note">' + gl(set.grade) + ' · due ' + fmt(a.due) + ', done ' + fmt(a.doneOn) + ' · ' + (5 - sc) + ' missed · ' + hints + ' hint' + (hints === 1 ? '' : 's') + ' used · assigned by ' + who + '</p>' +
+      '<div class="row"><button class="btn small" data-act="toggle" data-k="' + k.id + '" data-j="' + j + '" aria-expanded="' + a.open + '">' + (a.open ? 'Hide answers' : 'See every question') + '</button></div>' +
+      (a.open ? reviewList(a) : '') + '</div>';
+  }).join('');
+}
+
+function accountBox(k) {
+  return '<div class="row">' +
+    '<span>PIN <span class="pin">' + k.pin + '</span></span>' +
+    '<button class="btn small" data-act="pin" data-k="' + k.id + '">Make a new PIN</button>' +
+    '<button class="btn small" data-act="onoff" data-k="' + k.id + '">' + (k.on ? 'Pause account' : 'Turn account back on') + '</button></div>' +
+    '<p class="note">' + (k.on ? 'Account is on. ' + esc(k.name) + ' logs in with a first name and this PIN.' : 'Paused. ' + esc(k.name) + ' cannot log in until you turn it back on.') + '</p>' +
+    '<div class="row"><button class="btn small" data-act="info" data-k="' + k.id + '" aria-expanded="' + (infoFor === k) + '">' + (infoFor === k ? 'Hide ' + esc(k.name) + '’s information' : 'See ' + esc(k.name) + '’s information') + '</button>' +
+    '<button class="btn small danger" data-act="delask" data-k="' + k.id + '">Delete ' + esc(k.name) + '</button></div>' +
+    (delAsk === k ? '<div class="ask" role="alert"><b>Delete ' + esc(k.name) + ' for good?</b><p class="note" style="color:inherit">This removes ' + esc(k.name) + '’s name, grade, PIN, every set and every answer. It cannot be undone.</p>' +
+      '<div class="row"><button class="btn small dangerfill" data-act="delete" data-k="' + k.id + '">Yes, delete everything</button><button class="btn small" data-act="delcancel">Cancel</button></div></div>' : '') +
+    (infoFor === k ? infoBox(k) : '');
+}
+function infoBox(k) {
+  const done = k.work.filter(a => a.done);
+  return '<div class="info"><h3>Everything Multz keeps about ' + esc(k.name) + '</h3><dl>' +
+    '<dt>Name</dt><dd>' + esc(k.name) + ' (first name or nickname only)</dd><dt>Grade</dt><dd>' + gl(k.grade) + '</dd><dt>PIN</dt><dd><span class="pin">' + esc(k.pin) + '</span></dd>' +
+    '<dt>Account</dt><dd>' + (k.on ? 'On' : 'Paused') + '</dd>' +
+    '<dt>Sets given</dt><dd>' + (k.work.length ? k.work.map(a => esc(SETS[a.set].name) + ' (due ' + fmt(a.due) + (a.group ? ', group “' + esc(a.group) + '”' : '') + ')').join('; ') : 'None') + '</dd>' +
+    '<dt>Answers</dt><dd>' + (done.length ? done.map(a => esc(SETS[a.set].name) + ': ' + a.res.map((x, i) => 'Q' + (i + 1) + ' ' + (x.ok ? 'right' : 'missed') + (x.hint ? ' with a hint' : '')).join(', ')).join('<br>') : 'None yet') + '</dd></dl>' +
+    '<p class="note">That is all. Multz never asks for a last name, birthday, photo, address, phone, email or location. Results older than one school year are deleted.</p></div>';
+}
+
+function assignBox(k, who) {
+  const opts = setsFor(k.grade).map(x => '<option value="' + x.i + '">' + esc(x.s.name) + '</option>').join('');
+  return '<div class="form"><div><label for="as-' + k.id + '">Assign a set (' + gl(k.grade) + ')</label><select id="as-' + k.id + '">' + opts + '</select></div>' +
+    dueField('du-' + k.id) + '<div><button class="btn pri" data-act="assign" data-k="' + k.id + '" data-by="' + who + '">Assign it</button></div></div>';
+}
+
+function dueField(id) {
+  return '<div><label for="' + id + '">Due</label><input type="date" id="' + id + '" value="' + toVal(DEFAULT_DUE) + '" min="' + toVal(TODAY) + '"></div>';
+}
+const readDue = id => { const d = fromVal(document.getElementById(id).value); return d && d >= TODAY ? d : null; };
+
+// ---------- due this week and late ----------
+function weekBox(kids, showName) {
+  const open = [];
+  kids.forEach(k => k.work.forEach(a => { if (!a.done) open.push(a); }));
+  const late = open.filter(a => a.due < TODAY).sort((x, y) => x.due - y.due);
+  const soon = open.filter(a => a.due >= TODAY && a.due <= WEEK_END).sort((x, y) => x.due - y.due);
+  const li = a => '<li><b>' + (showName ? esc(a.kid.name) + '</b> · ' : '') + esc(SETS[a.set].name) + (showName ? '' : '</b>') +
+    '<span class="tag ' + status(a).cls + '">' + status(a).t + '</span>' + (showName ? '' : '<span class="sub">' + esc(a.kid.name) + '</span>') + '</li>';
+  const col = (title, list, bad, none) => '<div><h3><span class="n' + (bad && list.length ? ' bad' : '') + '">' + list.length + '</span> ' + title + '</h3>' +
+    (list.length ? '<ul class="dl">' + list.slice(0, 12).map(li).join('') + '</ul>' + (list.length > 12 ? '<p class="note">and ' + (list.length - 12) + ' more</p>' : '') : '<p class="empty">' + none + '</p>') + '</div>';
+  return '<section class="card" style="margin-top:24px"><h2>This week</h2><p class="note">Today is ' + fmt(TODAY) + '. Due soon means the next 7 days, through ' + fmt(WEEK_END) + '.</p><div class="wk">' +
+    col('late', late, true, 'Nothing is late.') + col('due in the next 7 days', soon, false, 'Nothing else is due in the next 7 days.') + '</div></section>';
+}
+
+// ---------- small groups (teacher) ----------
+let groupSeq = 1;
+function groupsBox() {
+  const set = SETS[classSet], done = klass.map(k => ({ k, a: k.work.find(a => a.set === classSet && a.done) })).filter(r => r.a);
+  const sug = set.qs.map((q, i) => ({ i, q, ks: done.filter(r => !r.a.res[i].ok).map(r => r.k) })).filter(g => g.ks.length >= 2).sort((x, y) => y.ks.length - x.ks.length);
+  const opts = (list, sel) => list.map(x => '<option value="' + x.i + '"' + (x.i === sel ? ' selected' : '') + '>' + esc(x.s.name) + ' (' + gl(x.s.grade) + ')</option>').join('');
+  const review = opts(setsFor(3).concat(setsFor(2)), classSet), harder = setsFor(4).concat(setsFor(3).filter(x => x.i !== classSet));
+  const box = (key, title, sub, ks, setOpts, checkAll) => '<div class="grp"><h3>' + title + '</h3>' + (sub ? '<p class="note" style="margin-top:4px">' + sub + '</p>' : '') +
+    '<div class="ticks">' + ks.map(k => '<label><input type="checkbox" data-g="' + key + '" value="' + k.id + '"' + (!k.on ? ' disabled' : checkAll ? ' checked' : '') + '>' + esc(k.name) + (k.on ? '' : ' (paused)') + '</label>').join('') + '</div>' +
+    '<div class="form"><div><label for="gs-' + key + '">Set for this group</label><select id="gs-' + key + '">' + setOpts + '</select></div>' + dueField('gd-' + key) +
+    '<div><button class="btn pri" data-act="assigngroup" data-g="' + key + '">Assign to this group</button></div></div></div>';
+  const top = done.filter(r => score(r.a) === 5).map(r => r.k);
+  let h = '<section class="card" style="margin-top:24px"><h2>Small groups</h2><p class="note">From “' + esc(set.name) + '”. Multz groups students for you: who got everything right, and who missed the same question. Untick anyone you want to leave out, or make your own group at the bottom.</p>';
+  h += top.length ? box('top', 'Got 5 of 5 · <span style="color:var(--ok)">' + top.length + ' student' + (top.length === 1 ? '' : 's') + '</span>', 'Ready for more. Give them a harder set: Grade 4 sets are listed first.', top, opts(harder, harder[0] && harder[0].i), true)
+    : '<p class="empty">Nobody got 5 of 5 on this set yet.</p>';
+  h += sug.map(g => box(String(g.i), 'Missed question ' + (g.i + 1) + ' · <b>' + g.ks.length + ' students</b>', esc(g.q.t), g.ks, review, true)).join('');
+  if (!sug.length) h += '<p class="empty">No question was missed by two or more students in this set.</p>';
+  h += box('own', 'Make your own group', 'Tick any students you want, then give them one set.', klass, opts(setsFor(3).concat(setsFor(4), setsFor(2)), classSet), false);
+  return h + '</section>';
+}
+
+function addForm(prefix, label, fixedGrade) {
+  const teacher = prefix === 'ta';
+  const gsel = fixedGrade == null
+    ? '<div><label for="' + prefix + 'g">Grade</label><select id="' + prefix + 'g">' + [0,1,2,3,4,5,6,7,8].map(g => '<option value="' + g + '">' + gl(g) + '</option>').join('') + '</select></div>'
+    : '';
+  return '<div class="form"><div><label for="' + prefix + 'n">' + label + '</label><input id="' + prefix + 'n" autocomplete="off" placeholder="First name or nickname"></div>' + gsel + '</div>' +
+    '<label class="consent"><input type="checkbox" id="' + prefix + 'ok"><span>' + (teacher
+      ? 'My school has the parents’ permission for this student to use Multz, and I have read the <button type="button" class="linkish" data-act="privacy">privacy notice</button>.'
+      : 'I am this child’s parent or guardian, I have read the <button type="button" class="linkish" data-act="privacy">privacy notice</button>, and I give permission for Multz to keep this child’s information.') + '</span></label>' +
+    '<div class="row"><button class="btn" data-act="add" data-p="' + prefix + '"' + (fixedGrade == null ? '' : ' data-g="' + fixedGrade + '"') + '>Add</button></div>' +
+    '<p class="note">First name or nickname, grade and PIN only. Multz never asks for a last name, school, email or birthday.</p>';
+}
+
+function kidButton(k, cur) {
+  const done = k.work.filter(a => a.done), last = done[0];
+  return '<button class="kid" data-act="pick" data-k="' + k.id + '" aria-current="' + (cur === k) + '">' +
+    '<span class="av" aria-hidden="true">' + esc(k.name[0]) + '</span><span style="flex:1"><span class="nm">' + esc(k.name) + '</span><br><span class="meta">' + gl(k.grade) +
+    (last ? ' · last set ' + score(last) + ' of 5' : '') + '</span></span><span class="tag ' + (k.on ? 'on' : 'off') + '">' + (k.on ? 'On' : 'Paused') + '</span></button>';
+}
+
+function parentView() {
+  const own = role === 'mine', list = own ? mine : family, k = list.includes(pick) ? pick : null;
+  return (own ? '<div class="row" style="margin-top:0"><span class="tag on">Logged in</span><button class="btn small" data-act="logout">Log out</button><span class="note" id="saveNote" style="margin:0">' + esc(saveNote) + '</span></div>' +
+    '<p class="note">Your developer account. Use made-up names only, never a real child’s.</p>' : '') +
+    '<h1>Your children</h1><p class="lede">Set up their logins, choose what they practise and when it is due, and see which questions they missed, with a tip for helping on each one.</p>' + weekBox(list, false) +
+    '<div class="grid"><section class="card"><h2>Children</h2>' + list.map(x => kidButton(x, k)).join('') + addForm('pa', 'Add a child') + '</section>' +
+    '<section class="card" id="detail">' + (k ? '<h2>' + esc(k.name) + ' · ' + gl(k.grade) + '</h2>' + accountBox(k) + assignBox(k, 'Parent') +
+    '<div class="msg" role="status">' + esc(flash) + '</div><h2 style="margin-top:18px">Practice</h2>' + workList(k) : '<p class="empty">Add a child to start.</p>') + '</section></div>';
+}
+
+function classTable() {
+  const set = SETS[classSet], rows = klass.map(k => ({ k, a: k.work.find(a => a.set === classSet && a.done) || k.work.find(a => a.set === classSet) }));
+  const done = rows.filter(r => r.a && r.a.done);
+  const miss = set.qs.map((q, i) => done.filter(r => !r.a.res[i].ok).length);
+  const worst = done.length ? miss.indexOf(Math.max(...miss)) : -1;
+  const sopts = setsFor(3).concat(setsFor(klass[0] ? klass[0].grade : 3)).filter((x, i, a) => a.findIndex(y => y.i === x.i) === i)
+    .map(x => '<option value="' + x.i + '"' + (x.i === classSet ? ' selected' : '') + '>' + esc(x.s.name) + '</option>').join('');
+  let h = '<div class="form"><div><label for="cs">Show results for</label><select id="cs" data-act="classset">' + sopts + '</select></div>' +
+    dueField('ad') + '<div><button class="btn pri" data-act="assignall">Assign this set to the whole class</button></div></div>';
+  h += '<div class="scroll"><table class="stack"><thead><tr><th>Student</th>' + set.qs.map((_, i) => '<th class="c">Q' + (i + 1) + '</th>').join('') + '<th>Score</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td><button class="btn small" data-act="tpick" data-k="' + r.k.id + '">' + esc(r.k.name) + '</button></td>' +
+      (r.a && r.a.done ? r.a.res.map(x => '<td class="c"><span class="dot ' + (x.ok ? 'y' : 'n') + (x.hint ? ' h' : '') + '" title="' + (x.ok ? 'Right' : 'Missed') + (x.hint ? ', used a hint' : '') + '">' + (x.ok ? '✓' : '✗') + '</span></td>').join('') + '<td>' + score(r.a) + ' of 5</td>'
+        : '<td colspan="5" class="sub" data-l="Status">' + (r.a ? '<span class="tag ' + status(r.a).cls + '">' + status(r.a).t + '</span>' : 'Not assigned') + '</td><td></td>') + '</tr>').join('') + '</tbody></table></div>';
+  h += '<p class="note">✓ right · ✗ missed · an amber ring means a hint was used.</p>';
+  if (worst >= 0 && miss[worst] > 0) h += '<div class="help" style="margin-top:14px"><b>Most missed: question ' + (worst + 1) + '</b> (' + miss[worst] + ' of ' + done.length + ' students). ' + esc(set.qs[worst].t) + '<br><b>How to help.</b> ' + esc(set.qs[worst].help) + '</div>';
+  return h;
+}
+
+function teacherView() {
+  const k = tPick;
+  return '<h1>Room 12 · Grade 3</h1><p class="lede">Your class at a glance. Assign a set to everyone, a small group or one student, see what is late, and see which questions the class found hardest.</p>' + weekBox(klass, true) +
+    '<section class="card" style="margin-top:24px"><h2>Class results</h2>' + classTable() + '<div class="msg" role="status">' + esc(flash) + '</div></section>' + groupsBox() +
+    '<div class="grid"><section class="card"><h2>Students</h2>' + klass.map(x => kidButton(x, k)).join('') + addForm('ta', 'Add a student', 3) + '</section>' +
+    '<section class="card">' + (k ? '<h2>' + esc(k.name) + '</h2>' + accountBox(k) + assignBox(k, 'Teacher') + '<h2 style="margin-top:18px">Practice</h2>' + workList(k)
+      : '<p class="empty">Pick a student to manage their account, assign them a set, or see every question they answered.</p>') + '</section></div>';
+}
+
+function homeView() {
+  return '<div class="hero"><div><h1>See how your child is doing in math</h1>' +
+    '<p class="lede">Multz is the grown-ups’ side of Adze. Parents and teachers choose what a child practises, set a due date, and see every question they missed, with a tip for helping that never just gives the answer.</p>' +
+    '<div class="row"><button class="btn pri" data-act="go" data-r="parent">Try it as a parent</button><button class="btn" data-act="go" data-r="teacher">Try it as a teacher</button></div>' +
+    '<p class="note">The practice version uses made-up students only. Nothing is saved.</p></div>' +
+    '<section class="login" aria-labelledby="lh"><h2 id="lh">Log in</h2>' +
+    '<form class="form" id="loginForm" style="grid-template-columns:1fr"><div><label for="le">Email</label><input id="le" autocomplete="username" autocapitalize="none" spellcheck="false"></div>' +
+    '<div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>' +
+    '<div class="row" style="margin-top:4px"><button class="btn pri" type="submit">Log in</button><button class="btn" type="button" disabled>Make an account</button></div>' +
+    '<div class="msg" role="status" style="color:var(--no)">' + esc(loginMsg) + '</div></form>' +
+    '<div class="soon"><b>Log-in is not open yet.</b> Accounts wait until a parent has checked the privacy rules for children with an expert. Until then, try the practice version.</div></section></div>' +
+    '<div class="feat"><section class="card"><h3>Choose the practice</h3><p>Pick a set for one child, a small group, or the whole class, and give it a due date. Students who got everything right can get a harder set.</p></section>' +
+    '<section class="card"><h3>See what is late</h3><p>One box shows what is late and what is due in the next 7 days.</p></section>' +
+    '<section class="card"><h3>Help without the answer</h3><p>Every missed question comes with the right answer and a tip for helping your child work it out.</p></section></div>';
+}
+
+function privacyView() {
+  return '<div class="prose"><h1>Privacy notice</h1><p class="lede">Multz helps parents and teachers support children who practise math on Adze.</p><div class="notice">' +
+    '<p><b>What we keep about a child:</b> their first name (or a nickname), their grade, a PIN, the sets they were given, and whether each answer was right, missed, or needed a hint.</p>' +
+    '<p><b>What we never ask for:</b> a child’s last name, birthday, photo, address, phone, email or location.</p>' +
+    '<p><b>Who can see it:</b> only the parent or teacher who added the child, and any other grown-up the parent invites. Nobody else.</p>' +
+    '<p><b>What we never do:</b> show ads, sell information, or share it with anyone.</p>' +
+    '<p><b>Permission first:</b> a parent must read this notice and give permission before their child is added. A teacher must confirm the school has the parents’ permission.</p>' +
+    '<p><b>A parent’s choices:</b> a parent can see everything we keep about their child with “See their information”, stop it at any time with Pause, and delete it all with Delete. Deleting is permanent.</p>' +
+    '<p><b>How long we keep it:</b> results are deleted after one school year unless the parent chooses to keep them.</p>' +
+    '<p><b>Questions:</b> a parent’s contact email will go here before real families can sign up.</p>' +
+    '<p>Multz is run by a young founder, and a parent handles everything that needs a grown-up.</p></div>' +
+    '<p class="note" style="margin-top:20px">This is the practice version. Its students are made up, and this notice is a draft still to be checked by a privacy expert.</p></div>';
+}
+
+function aboutView() {
+  return '<div class="prose"><h1>About Multz</h1><p class="lede">Multz is the parent and teacher app that goes with Adze. Adze is where children practise math. Multz is where the grown-ups around them see how it is going.</p>' +
+    '<h2>Who makes this</h2><p>Multz and Adze are made by a small company run by a Grade 5 student, with a parent handling everything that needs a grown-up.</p>' +
+    '<h2>Why the name</h2><p>Multiplication is repeated adding. Adze is about adding; Multz builds on it.</p>' +
+    '<h2>Why it exists</h2><p>A score on its own does not tell a parent how to help. Multz shows which questions a child missed, what the right answer was, and one question you can ask them so they work it out themselves. Teachers see the whole class, which questions were missed most, and who missed the same thing, so they can help a small group together.</p>' +
+    '<h2>What we collect</h2><p><b>Almost nothing.</b> This is a practice version filled with made-up students, and nothing you do with them is saved. The one exception is the developer account: the made-up children added there, their sets and due dates are saved online so they are still there next time. Only made-up names go in it.</p>' +
+    '<p>When real accounts arrive, Multz will ask grown-ups only for what it needs. Children are added by first name only: never a last name, school, email or birthday. Real accounts wait until a parent has checked the privacy rules for children with an expert.</p>' +
+    '<h2>Where it is up to</h2><p>Practice version 0.4. Parents and teachers can add students, make new PINs, pause accounts, assign sets with due dates, see what is late, make small groups, and review every answer. Multz and Adze are separate apps: Multz does not read a child’s answers from Adze.</p>' +
+    '<div class="integrity"><b>Adze and Multz are for learning and practice.</b> Use them to understand how something works and to help a child check their own work. Not for tests, and never to hand in work a child did not do.</div></div>';
+}
+
+const app = document.getElementById('app');
+function render() {
+  app.innerHTML = page === 'home' ? homeView() : page === 'about' ? aboutView() : page === 'privacy' ? privacyView() : role === 'teacher' ? teacherView() : parentView();
+  document.getElementById('rParent').setAttribute('aria-pressed', page === 'app' && role === 'parent');
+  document.getElementById('rTeacher').setAttribute('aria-pressed', page === 'app' && role === 'teacher');
+  document.getElementById('nHome2').setAttribute('aria-current', page === 'home' ? 'page' : 'false');
+  document.getElementById('nAbout').setAttribute('aria-current', page === 'about' ? 'page' : 'false');
+  document.getElementById('nPriv').setAttribute('aria-current', page === 'privacy' ? 'page' : 'false');
+}
+const all = () => family.concat(klass, mine);
+const byId = id => all().find(k => k.id === +id);
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
+  const k = b.dataset.k ? byId(b.dataset.k) : null; flash = '';
+  switch (b.dataset.act) {
+    case 'go': page = 'app'; role = b.dataset.r; window.scrollTo(0, 0); break;
+    case 'pick': pick = k; infoFor = delAsk = null; break;
+    case 'privacy': go('privacy'); return;
+    case 'info': infoFor = infoFor === k ? null : k; break;
+    case 'delask': delAsk = k; break;
+    case 'delcancel': delAsk = null; break;
+    case 'delete': { [family, klass, mine].forEach(list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); });
+      if (pick === k) pick = (role === 'mine' ? mine : family)[0] || null; if (tPick === k) tPick = null;
+      infoFor = delAsk = null; flash = k.name + ' and everything about them was deleted.'; break; }
+    case 'logout': loggedIn = false; dbRef = null; mine = []; pick = family[0]; page = 'home'; role = 'parent'; loginMsg = ''; break;
+    case 'tpick': case 'tpick2': tPick = k; infoFor = delAsk = null; break;
+    case 'pin': k.pin = newPin(); flash = k.name + ' has a new PIN: ' + k.pin + '.'; break;
+    case 'onoff': k.on = !k.on; flash = k.name + (k.on ? '’s account is on again.' : '’s account is paused.'); break;
+    case 'assign': { const v = +document.getElementById('as-' + k.id).value, due = readDue('du-' + k.id);
+      if (!due) { flash = 'Pick a due date from today on.'; break; }
+      assign(k, v, b.dataset.by, due); flash = SETS[v].name + ' assigned to ' + k.name + ', due ' + fmt(due) + '.'; break; }
+    case 'assigngroup': { const g = b.dataset.g, v = +document.getElementById('gs-' + g).value, due = readDue('gd-' + g);
+      const ks = [...app.querySelectorAll('input[data-g="' + g + '"]:checked')].map(x => byId(x.value)).filter(Boolean);
+      if (!due) { flash = 'Pick a due date from today on.'; break; }
+      if (!ks.length) { flash = 'Tick at least one student for the group.'; break; }
+      const name = g === 'top' ? 'Got 5 of 5' : g === 'own' ? 'Your group ' + groupSeq++ : 'Missed question ' + (+g + 1);
+      ks.forEach(x => assign(x, v, 'Teacher', due, name));
+      flash = SETS[v].name + ' assigned to ' + ks.map(x => x.name).join(', ') + ', due ' + fmt(due) + '.'; break; }
+    case 'pretend': pretendDo(k.work[+b.dataset.j]); break;
+    case 'toggle': { const a = k.work[+b.dataset.j]; a.open = !a.open; break; }
+    case 'assignall': { const due = readDue('ad'); if (!due) { flash = 'Pick a due date from today on.'; break; }
+      let n = 0; klass.forEach(x => { if (x.on && !x.work.some(a => a.set === classSet && !a.done)) { assign(x, classSet, 'Teacher', due); n++; } });
+      flash = n ? SETS[classSet].name + ' assigned to ' + n + ' student' + (n === 1 ? '' : 's') + ', due ' + fmt(due) + '. Paused accounts were skipped.' : 'Everyone already has this set waiting.'; break; }
+    case 'add': { const p = b.dataset.p, inp = document.getElementById(p + 'n'), name = inp.value.trim().split(/\s+/)[0];
+      if (!name) { inp.focus(); return; }
+      const ok = document.getElementById(p + 'ok');
+      if (!ok.checked) { flash = 'Please read the privacy notice and tick the permission box first.'; ok.focus(); ok.closest('label').classList.add('flash'); const m = app.querySelector('.msg'); if (m) m.textContent = flash; return; }
+      const g = b.dataset.g != null ? +b.dataset.g : +document.getElementById(p + 'g').value, nk = kid(name.slice(0, 20), g);
+      if (p === 'pa') { (role === 'mine' ? mine : family).push(nk); pick = nk; } else { klass.push(nk); tPick = nk; }
+      flash = nk.name + ' added. Their PIN is ' + nk.pin + '.'; break; }
+  }
+  if (role === 'mine' && page === 'app' && !['pick', 'toggle', 'logout', 'info', 'delask', 'delcancel'].includes(b.dataset.act)) saveMine();
+  render();
+});
+app.addEventListener('submit', e => {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  const em = document.getElementById('le').value.trim().toLowerCase(), pw = document.getElementById('lp').value.trim();
+  loginMsg = 'Log-in is not open yet. Try the practice version for now.'; render();
+});
+app.addEventListener('change', e => { if (e.target.id === 'cs') { classSet = +e.target.value; flash = ''; render(); } });
+const go = (pg, rl) => { page = pg; if (rl) role = rl; flash = ''; render(); window.scrollTo(0, 0); };
+document.getElementById('rParent').addEventListener('click', () => { if (!family.includes(pick)) pick = family[0]; go('app', 'parent'); });
+document.getElementById('rTeacher').addEventListener('click', () => go('app', 'teacher'));
+document.getElementById('nHome').addEventListener('click', () => go(loggedIn ? 'app' : 'home', loggedIn ? 'mine' : null));
+document.getElementById('nHome2').addEventListener('click', () => go(loggedIn ? 'app' : 'home', loggedIn ? 'mine' : null));
+document.getElementById('nAbout').addEventListener('click', () => go('about'));
+document.getElementById('nPriv').addEventListener('click', () => go('privacy'));
+document.getElementById('fPriv').addEventListener('click', () => go('privacy'));
+render();
+}
 </script>
-
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
 </body>
 </html>

@@ -1,8 +1,8 @@
 // Lets Multz open with no internet after the first visit.
 // Change VERSION whenever the app changes, so phones pick up the new copy.
-const VERSION = 'multz-0.4.0';
+const VERSION = 'multz-0.4.1';
 const FILES = ['./', 'index.html', 'manifest.webmanifest',
-  'icons/icon-192.png', 'icons/icon-512.png', 'icons/icon-maskable-512.png', 'icons/apple-touch-icon.png'];
+  'icon-192.png', 'icon-512.png', 'icon-maskable-512.png', 'apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
