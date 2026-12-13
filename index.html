@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Multz</title>
+<meta name="description" content="Multz: see how your child is doing in math. The grown-ups’ side of Adze.">
+<meta name="theme-color" content="#1F3864">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Multz">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* VOICE: calm, practical, a tool a busy parent or teacher opens for two minutes.
+   IDEA: a teacher's grade book and a fridge chart, in Adze's colours.
+   PICTURE: the working roster and the review list are the picture.
+   COLOUR and TYPE: Adze navy ink, amber blade, green for grown-up help; Bricolage titles, Plex body.
+   LAYOUT: one column on phones; roster beside detail from 900px. */
+:root{color-scheme:light dark;
+  --bg:light-dark(#EEF1F6,#0F141C);--card:light-dark(#fff,#171F2B);--ink:light-dark(#1F3864,#CBD8EE);--ink2:light-dark(#44546A,#93A2B8);
+  --muted:light-dark(#68778C,#7D8CA2);--line:light-dark(#D5DCE6,#28323F);--field:light-dark(#F7F9FC,#111822);
+  --blade:light-dark(#B86C06,#E9A443);--blade-bg:light-dark(#FDF4E6,#231C11);--blade-ln:light-dark(#E6CFA6,#4A3A1E);
+  --ok:light-dark(#1F6B4A,#6FCB9F);--ok-bg:light-dark(#E8F4ED,#11271E);--no:light-dark(#96361F,#E89175);--no-bg:light-dark(#FBECE8,#2A1711)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink2);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Bricolage Grotesque",system-ui,sans-serif;color:var(--ink);margin:0;text-wrap:balance}
+h1{font-size:clamp(28px,5vw,40px);line-height:1.08;font-weight:800}
+h2{font-size:21px;font-weight:800}h3{font-size:16px;font-weight:600}
+.bar{background:var(--card);border-bottom:1px solid var(--line)}
+.barin,.wrap{max-width:1180px;margin-inline:auto;padding-inline:max(4vw,16px)}
+.barin{display:flex;align-items:center;gap:14px;min-height:62px;flex-wrap:wrap}
+.brand{font-family:"Bricolage Grotesque";font-weight:800;letter-spacing:.24em;color:var(--ink);border-bottom:3px solid var(--blade);font-size:17px}
+.sub{color:var(--muted);font-size:14px}
+button.brand{background:none;border:0;border-bottom:3px solid var(--blade);padding:0;cursor:pointer}
+.nav{display:flex;gap:2px}.nav button{border:0;background:none;font:600 15px "IBM Plex Sans";color:var(--ink2);padding:8px 12px;border-radius:6px;cursor:pointer;min-height:40px}
+.nav button[aria-current=page]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--blade);text-decoration-thickness:3px;text-underline-offset:6px}
+.hero{display:grid;gap:24px;align-items:center}@media(min-width:860px){.hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr)}}
+.hero h1{font-size:clamp(32px,6vw,52px)}
+.login{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:22px}
+.login input:disabled,.login button:disabled{opacity:.55;cursor:not-allowed}
+.soon{background:var(--blade-bg);border:1px solid var(--blade-ln);border-radius:8px;padding:10px 12px;font-size:14.5px;margin-top:12px}.soon b{color:var(--ink)}
+.feat{display:grid;gap:16px;margin-top:30px}@media(min-width:760px){.feat{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.feat .card p{margin:6px 0 0}
+.prose{max-width:68ch}.prose h2{margin-top:26px}.prose p{margin:8px 0 0}
+.integrity{margin-top:26px;border-left:3px solid var(--blade);background:var(--blade-bg);padding:12px 14px}.integrity b{color:var(--ink)}
+.roles{margin-left:auto;display:flex;gap:4px;background:var(--field);border:1px solid var(--line);border-radius:999px;padding:4px}
+.roles button{border:0;background:none;font:600 15px "IBM Plex Sans";color:var(--ink2);padding:8px 16px;border-radius:999px;cursor:pointer;min-height:40px}
+.roles button[aria-pressed=true]{background:var(--ink);color:var(--card)}
+.pretend{background:var(--blade-bg);border-bottom:1px solid var(--blade-ln);font-size:14.5px}
+.pretend .wrap{padding-block:10px}.pretend b{color:var(--ink)}
+.wrap{padding-block:30px 70px}
+.lede{margin:8px 0 0;max-width:62ch}
+.grid{display:grid;gap:20px;margin-top:26px}
+@media(min-width:900px){.grid{grid-template-columns:minmax(0,340px) minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:18px}
+.kid{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--field);border:1.5px solid var(--line);border-radius:8px;padding:12px;margin-top:10px;cursor:pointer;font:inherit;color:inherit}
+.kid[aria-current=true]{border-color:var(--ink);background:var(--card)}
+.av{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 16px "Bricolage Grotesque";color:#fff;background:var(--ink)}
+.kid .nm{font-weight:600;color:var(--ink)}.kid .meta{font-size:13.5px;color:var(--muted)}
+.tag{display:inline-block;font-size:12.5px;font-weight:600;border-radius:5px;padding:1px 7px;white-space:nowrap}
+.tag.on{background:var(--ok-bg);color:var(--ok)}.tag.off{background:var(--no-bg);color:var(--no)}.tag.wait{background:var(--blade-bg);color:var(--blade)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:14px}
+button.btn{font:600 15px "IBM Plex Sans";min-height:44px;padding:9px 16px;border-radius:6px;border:1px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+button.btn:hover{border-color:var(--muted)}button.pri{background:var(--ink);color:var(--card);border-color:var(--ink)}
+button.small{min-height:36px;padding:5px 11px;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid var(--blade);outline-offset:2px}
+label{font-size:14px;font-weight:600;color:var(--ink)}
+input,select{font:16px "IBM Plex Sans";color:var(--ink);background:var(--field);border:1.5px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px;width:100%}
+.form{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));align-items:end;margin-top:12px}
+.note{font-size:14px;color:var(--muted);margin:8px 0 0}
+.pin{font-family:ui-monospace,monospace;font-weight:600;color:var(--ink);letter-spacing:.12em}
+.asg{border-top:1px solid var(--line);padding:14px 0}
+.asg:first-of-type{border-top:0}
+.asg .top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.asg .top h3{flex:1 1 200px}
+.score{font:800 22px "Bricolage Grotesque";color:var(--ink);white-space:nowrap}
+.meter{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:6px}.meter i{display:block;height:100%;background:var(--ok)}
+ol.rev{list-style:none;padding:0;margin:12px 0 0;display:grid;gap:8px}
+ol.rev li{border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--field)}
+ol.rev li.miss{border-color:var(--no);background:var(--no-bg)}
+.mk{font-weight:700;margin-right:6px}.miss .mk{color:var(--no)}.hit .mk{color:var(--ok)}
+.help{margin-top:8px;border-left:3px solid var(--ok);padding:6px 10px;background:var(--ok-bg);font-size:14.5px}
+.help b{color:var(--ok)}
+.empty{color:var(--muted);font-size:15px;margin:10px 0 0}
+table{width:100%;border-collapse:collapse;font-size:15px;margin-top:12px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.c,th.c{text-align:center}
+.dot{display:inline-block;width:22px;height:22px;border-radius:50%;line-height:22px;text-align:center;font-size:13px;font-weight:700}
+.dot.y{background:var(--ok-bg);color:var(--ok)}.dot.n{background:var(--no-bg);color:var(--no)}.dot.h{box-shadow:0 0 0 2px var(--blade)}
+.scroll{overflow-x:auto}
+.msg{margin-top:10px;font-size:14.5px;color:var(--ok);font-weight:600;min-height:1.4em}
+.tag.late{background:var(--no-bg);color:var(--no)}.tag.due{background:var(--field);color:var(--ink);border:1px solid var(--line)}
+.wk{display:grid;gap:16px;margin-top:12px}@media(min-width:700px){.wk{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}}
+.wk h3{display:flex;gap:8px;align-items:baseline}.wk .n{font:800 22px "Bricolage Grotesque";color:var(--ink)}.wk .n.bad{color:var(--no)}
+ul.dl{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:6px}ul.dl li{display:flex;gap:8px;flex-wrap:wrap;align-items:baseline;background:var(--field);border:1px solid var(--line);border-radius:6px;padding:7px 10px;font-size:15px}
+ul.dl li b{color:var(--ink)}ul.dl li .sub{margin-left:auto}
+.grp{border:1px solid var(--line);border-radius:8px;padding:14px;margin-top:12px;background:var(--field)}
+.grp h3 b{color:var(--no)}.ticks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.ticks label{display:flex;align-items:center;gap:6px;font-weight:500;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:6px 12px;min-height:40px;cursor:pointer}
+.ticks input{width:18px;height:18px;min-height:0;margin:0;accent-color:var(--ink)}
+button.linkish{background:none;border:0;padding:0;font:inherit;color:var(--ink);text-decoration:underline;cursor:pointer}
+.consent{display:flex;gap:10px;align-items:flex-start;margin-top:12px;font-size:14.5px;font-weight:500;color:var(--ink2)}
+.consent input{width:20px;height:20px;min-height:0;margin:2px 0 0;flex:none;accent-color:var(--ink)}
+.info{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:12px 14px;background:var(--field)}
+.info dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 14px;margin:8px 0 0}.info dt{font-weight:600;color:var(--ink)}.info dd{margin:0}
+.danger{border-color:var(--no)!important;color:var(--no)!important}button.dangerfill{background:var(--no);border-color:var(--no);color:var(--card)}
+.ask{margin-top:12px;border:1.5px solid var(--no);background:var(--no-bg);border-radius:8px;padding:12px 14px}.ask b{color:var(--no)}
+.notice{border-left:3px solid var(--ink);padding:4px 0 4px 18px}
+.foot{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:13.5px;color:var(--muted)}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.flash{animation:fl .9s ease-out}@keyframes fl{from{background:var(--blade-bg)}}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="bar"><div class="barin">
+  <button type="button" class="brand" id="nHome" aria-label="Multz home">MULTZ</button><span class="sub">for parents and teachers · goes with Adze</span>
+  <nav class="nav" aria-label="Pages"><button type="button" id="nHome2">Home</button><button type="button" id="nAbout">About</button><button type="button" id="nPriv">Privacy</button></nav>
+  <div class="roles" role="group" aria-label="Who is using this">
+    <button type="button" id="rParent" aria-pressed="true">Parent</button>
+    <button type="button" id="rTeacher" aria-pressed="false">Teacher</button>
+  </div>
+</div></div>
+<div class="pretend"><div class="wrap"><b>Practice version.</b> Every student here is made up, and so are their answers. Nothing is saved: reload the page and the practice students start over, and their made-up due dates move along with today’s date. No real child's information goes in here until a parent has checked the privacy rules with an expert.</div></div>
+
+<main class="wrap" id="app"></main>
+<p class="foot">Multz · practice version 0.4 · December 2026 · made-up students only · <button type="button" id="fPriv" class="linkish">Privacy notice</button></p>
+
+<script>
+{
+const SETS = [{"name":"Counting and comparing","grade":0,"qs":[{"t":"Sam has 7 stickers. Mia has 4 stickers. Who has more?","a":"Sam","help":"This practises comparing two amounts. Ask your child to count each group out loud, then ask which number comes later when we count."},{"t":"What number comes right after 8?","a":"9","help":"This practises the counting order. Count out loud together from 1 and pause after 8. Let your child say the next word."},{"t":"There are 5 birds on a fence. 2 fly away. How many are left?","a":"3","help":"This practises taking away. Let your child hold up 5 fingers and fold down 2 themselves. Ask how many are still standing."},{"t":"Which number is one more than 6?","a":"7","help":"This practises \"one more\". Count the dots on the screen together, then ask what number comes next."},{"t":"There are 3 red apples and 2 green apples. How many apples are there in all?","a":"5","help":"This practises putting two groups together. Point at each apple as your child counts. If they start again at 1, show them they can keep counting on from 3."}]},{"name":"Shapes and sorting","grade":0,"qs":[{"t":"Which shape has 3 sides?","a":"Triangle","help":"This practises counting sides. Ask your child to trace each shape with a finger and count the straight edges out loud."},{"t":"How many sides does a square have?","a":"4","help":"This practises counting sides carefully. Ask where they started counting, so no side gets counted twice."},{"t":"Which one does NOT have straight sides?","a":"Circle","help":"This practises telling curved from straight. Ask your child to trace each shape and tell you when their finger turns a corner."},{"t":"How many corners does a triangle have?","a":"3","help":"This practises finding corners. Ask your child to touch each pointy place on the triangle and count as they go."},{"t":"Which of these is shaped like a circle?","a":"A plate","help":"This practises matching real things to shapes. Ask what shape each object is, and whether it has corners."}]},{"name":"Adding and subtracting to 20","grade":1,"qs":[{"t":"What is 8 + 5?","a":"13","help":"This practises making 10 to add. Ask how many more 8 needs to make 10, then how many of the 5 are left over."},{"t":"Which one equals 14?","a":"9 + 5","help":"This practises checking sums. Let your child work out each choice one at a time. Ask them to show you how they know."},{"t":"What is 15 − 7?","a":"8","help":"This practises subtracting by counting up. Ask how far it is from 7 to 10, then from 10 to 15."},{"t":"Tom had some marbles. He got 6 more. Now he has 13. How many did he start with?","a":"7","help":"This practises finding a missing start number. Ask: what number plus 6 makes 13? Let your child try numbers until one works."},{"t":"Lily has 9 crayons. Her friend gives her 4 more. How many crayons does she have now?","a":"13","help":"This practises adding by making 10. Ask how many more 9 needs to make 10, then how many are left to add after that."}]},{"name":"Tens and ones","grade":1,"qs":[{"t":"In the number 47, what does the 4 mean?","a":"4 tens","help":"This practises place value. Ask your child to name the two places in 47, starting from the right."},{"t":"Which number is 10 more than 32?","a":"42","help":"This practises adding a ten. Ask which digit changes when you add 10, and which digit stays the same."},{"t":"Which is bigger: 58 or 85?","a":"85","help":"This practises comparing numbers. Ask how many tens each number has before looking at the ones."},{"t":"What is 40 + 7?","a":"47","help":"This practises tens and ones. Ask how many tens are in 40 and how many ones are in 7."},{"t":"Which number has 2 tens and 6 ones?","a":"26","help":"This practises building a number. Ask your child to say how many tens, then how many ones, then find the number that matches."}]},{"name":"Place value to 1,000","grade":2,"qs":[{"t":"In the number 472, what does the 4 mean?","a":"4 hundreds","help":"This practises place value. Ask your child to name each place, starting from the right: ones, tens, hundreds."},{"t":"What is 300 + 60 + 8?","a":"368","help":"This practises building a number from its parts. Ask which part is the hundreds, which is the tens, and which is the ones."},{"t":"Which number is greater: 519 or 591?","a":"591","help":"This practises comparing big numbers. Ask your child to compare the hundreds first, then the tens."},{"t":"What is 245 + 130?","a":"375","help":"This practises adding by place. Ask your child to add the hundreds, then the tens, then the ones, one at a time."},{"t":"What is 400 + 25?","a":"425","help":"This practises place value in adding. Ask how many hundreds, tens and ones are in each number before putting them together."}]},{"name":"Two-step problems","grade":2,"qs":[{"t":"Ava has 35 stickers. She gets 18 more, then gives 12 away. How many does she have now?","a":"41","help":"This practises two-step word problems. Ask what happened first and what happened next. Let your child do one step at a time."},{"t":"There are 24 apples in a box. 3 boxes are opened and 15 apples are eaten. How many are left?","a":"57","help":"This practises doing steps in order. Ask how many apples there were in the 3 boxes before any were eaten."},{"t":"What is 46 + 29?","a":"75","help":"This practises adding with friendly numbers. Ask what number 29 is close to, and how that could make it easier."},{"t":"Ben read 18 pages on Monday and 25 pages on Tuesday. His book has 60 pages. How many are left?","a":"17","help":"This practises two-step word problems. Ask how many pages Ben read altogether before thinking about what is left."},{"t":"Max has 30 cards. He gives 8 to his sister, then buys 10 more. How many cards does he have now?","a":"32","help":"This practises two-step word problems. Ask what happened first and what happened next, and let your child work out each step."}]},{"name":"What multiplication means","grade":3,"qs":[{"t":"Which one matches 4 × 6?","a":"4 groups of 6","help":"This practises what multiplication means. Ask your child to draw 4 circles with 6 dots in each, then find the option that matches."},{"t":"Write a multiplication for: 5 bags with 3 apples in each.","a":"5 × 3","help":"This practises writing a multiplication. Ask which two numbers are in the sentence. Either order is correct."},{"t":"What is 24 ÷ 6?","a":"4","help":"This practises division as \"how many fit\". Ask your child to count up by 6s and keep track of how many jumps it takes."},{"t":"28 cookies are shared equally into 4 boxes. What does 28 ÷ 4 tell you?","a":"How many cookies go in each box","help":"This practises what a division finds. Ask what you already know (boxes and cookies) and what is still missing."},{"t":"There are 7 rows of chairs with 5 chairs in each row. How many chairs are there?","a":"35","help":"This practises equal groups. Ask how many groups there are and how many are in each, then which operation joins equal groups."}]},{"name":"Fractions","grade":3,"qs":[{"t":"A pizza is cut into 4 equal pieces. You eat 1 piece. What fraction did you eat?","a":"1/4","help":"This practises naming fractions. Ask how many equal pieces make the whole pizza, and how many were eaten."},{"t":"Which is bigger: 1/2 or 1/4?","a":"1/2","help":"This practises comparing fractions. Ask: if you cut a cake into more pieces, does each piece get bigger or smaller?"},{"t":"2/4 is the same size as which fraction?","a":"1/2","help":"This practises equal fractions. Draw 4 equal parts, shade 2, and ask your child how much of the whole is shaded."},{"t":"A number line from 0 to 1 is split into 3 equal parts. Write the fraction at the first mark.","a":"1/3","help":"This practises fractions on a number line. Ask how many equal jumps go from 0 to 1, and how many jumps the first mark is."},{"t":"Which is bigger: 3/8 or 5/8?","a":"5/8","help":"This practises comparing fractions with the same bottom number. Ask whether the pieces are the same size, then which has more pieces."}]},{"name":"Multiplying bigger numbers","grade":4,"qs":[{"t":"Write what 6 × 34 equals.","a":"204","help":"This practises breaking a number apart to multiply. Ask your child to split 34 into tens and ones and multiply each part."},{"t":"Which pair are both factors of 36?","a":"4 and 9","help":"This practises factors. Ask your child to divide 36 by each number in a pair and check for a remainder."},{"t":"Is 51 a prime number?","a":"No, it has other factors","help":"This practises prime numbers. Ask your child to try dividing 51 by 2, 3, 5 and 7."},{"t":"A room is 23 feet long and 7 feet wide. Which expression gives its area?","a":"23 × 7","help":"This practises area. Ask whether area covers the whole floor or just the edge, and what operation finds it."},{"t":"A school buys 7 boxes of 48 pencils. How many pencils is that?","a":"336","help":"This practises multiplying a big number. Ask your child to split 48 into tens and ones, multiply each by 7, then add."}]},{"name":"Fractions and decimals","grade":4,"qs":[{"t":"Which is bigger: 3/4 or 2/3?","a":"3/4","help":"This practises comparing fractions. Ask your child to find a bottom number that both 4 and 3 go into."},{"t":"Write 1/4 as a decimal.","a":"0.25","help":"This practises fractions as decimals. Ask how many cents are in a quarter of a dollar."},{"t":"Which is bigger: 0.7 or 0.65?","a":"0.7","help":"This practises comparing decimals. Ask your child to add a zero to 0.7 so both numbers have the same length."},{"t":"What is 2/5 as a decimal?","a":"0.4","help":"This practises fractions as decimals. Ask your child to change fifths into tenths first."},{"t":"Write 7/10 as a decimal.","a":"0.7","help":"This practises tenths as decimals. Ask which place after the decimal point is the tenths place."}]},{"name":"Expressions","grade":5,"qs":[{"t":"Write an expression for: 4 times the sum of 23 and 17.","a":"4 × (23 + 17)","help":"This practises writing expressions. Ask which part has to happen first, and how to show that in writing."},{"t":"Which sentence matches 8 × (50 − 14)?","a":"8 times the difference between 50 and 14","help":"This practises reading expressions. Ask your child to cover what is outside the brackets and say what is left."},{"t":"Is 6 × (45 + 12) greater than, less than, or equal to 45 + 12?","a":"Greater than","help":"This practises comparing without calculating. Ask how many groups of (45 + 12) are on each side."},{"t":"Which story matches 4 × (6 + 3)?","a":"4 bags, each with 6 red and 3 blue marbles","help":"This practises matching a story to an expression. Ask where the 3 is in each story: inside each bag, or added at the end."},{"t":"Write your own story for 5 × (12 + 8).","a":"Their own story, checked against three tests","help":"This practises writing a story for an expression. Read the three checks together after your child writes their story."}]},{"name":"Multi-step problems","grade":5,"qs":[{"t":"8 trays of 12 muffins. She sells 54. How many are left?","a":"42","help":"This practises multi-step problems. Ask what has to be worked out before anything can be taken away."},{"t":"24 students in 4 teams, 5 markers per team. Write an expression for the markers.","a":"4 × 5","help":"This practises spotting numbers you do not need. Ask who gets the markers: students or teams?"},{"t":"3 books at $7 and 2 pens at $4. How much did she spend?","a":"$29","help":"This practises multi-step problems. Ask your child to work out the books and the pens separately first."},{"t":"246 students, 118 on a trip, the rest split between 2 rooms. How many in each?","a":"64","help":"This practises multi-step problems. Ask how many students are still at school before splitting them into rooms."},{"t":"96 eggs in cartons of 12, 5 cartons sold. How many cartons are left?","a":"3","help":"This practises multi-step problems. Ask what is being sold, eggs or cartons, and how many cartons there are to start."}]},{"name":"Ratios and rates","grade":6,"qs":[{"t":"3 cups of flour to 2 cups of sugar. What is the ratio of flour to sugar?","a":"3 to 2","help":"This practises ratios. Ask which ingredient was named first, and whether the order matters."},{"t":"180 miles on 6 gallons. How many miles per gallon?","a":"30","help":"This practises unit rates. Ask what \"per gallon\" means: for one gallon or for six?"},{"t":"12 pencils cost $3. What would 20 pencils cost?","a":"$5","help":"This practises unit rates. Ask your child to find the price of one pencil first."},{"t":"Which is the better buy: 4 lb for $10, or 6 lb for $14.40?","a":"6 lb for $14.40","help":"This practises comparing unit prices. Ask your child to find the price of one pound for each bag."},{"t":"Cats to dogs is 2 to 5. There are 10 cats. How many dogs?","a":"25","help":"This practises equivalent ratios. Ask what 2 was multiplied by to get 10, and whether the other part changes the same way."}]},{"name":"Dividing fractions","grade":6,"qs":[{"t":"How many 1/4-cup scoops fit into 2 cups?","a":"8","help":"This practises dividing by a fraction. Ask how many quarter-cups fit in one cup first."},{"t":"Write what 3 ÷ 1/2 equals.","a":"6","help":"This practises dividing by a half. Ask how many halves fit in 1, then in 3."},{"t":"What is 2/3 ÷ 1/6?","a":"4","help":"This practises the dividing rule. Ask your child to flip the second fraction and multiply, then check the answer makes sense."},{"t":"A 6-foot ribbon, 3/4 foot per bow. How many bows?","a":"8","help":"This practises dividing in a word problem. Ask how many 3/4-foot pieces could fit inside 6 feet."},{"t":"Write what 3/4 ÷ 3/8 equals.","a":"2","help":"This practises dividing fractions. Ask your child to write 3/4 in eighths, then count how many 3/8 pieces fit."}]},{"name":"Negatives and proportions","grade":7,"qs":[{"t":"Write what −8 + 3 equals.","a":"−5","help":"This practises adding with negatives. Ask your child to put −8 on a number line and say which way adding moves."},{"t":"It is −4°F and drops 7 degrees. What is it now?","a":"−11°F","help":"This practises subtracting with negatives. Ask which way a drop in temperature moves on a number line."},{"t":"Pairs (2, 6), (4, 12), (5, 15). Is y proportional to x?","a":"Yes, y = 3x","help":"This practises proportions. Ask your child to divide y by x for every pair and compare the results."},{"t":"$24 after a 20% discount. What was the original price?","a":"$30","help":"This practises working back from a discount. Ask what percent of the original price $24 is."},{"t":"A diver at −15 feet swims up 6 feet. Where is she now?","a":"−9 feet","help":"This practises adding with negatives. Ask your child to picture a number line standing up, and which way \"up\" moves."}]},{"name":"Circles and volume","grade":7,"qs":[{"t":"A circle has a radius of 5. What is its area?","a":"25π","help":"This practises circle area. Ask whether the formula uses the radius once or squared."},{"t":"A circle has a diameter of 10. What is its circumference?","a":"10π","help":"This practises circumference. Ask whether the question gives the radius or the diameter."},{"t":"A box is 4 by 3 by 2. Write its volume.","a":"24","help":"This practises volume. Ask how many measurements a box has, and whether they are added or multiplied."},{"t":"If you double the radius, what happens to the area?","a":"It becomes 4 times bigger","help":"This practises how area grows. Ask your child to work out the area for a radius of 1 and of 2, then compare."},{"t":"A cube has 5 cm edges. Write its volume.","a":"125","help":"This practises volume of a cube. Ask how many edges get multiplied, and what you get if you stop after two."}]},{"name":"Equations and slope","grade":8,"qs":[{"t":"Solve for x: 3x + 5 = 20.","a":"5","help":"This practises solving equations. Ask what was done to x last, and how to undo it first."},{"t":"Solve: 4x − 3 = 2x + 9","a":"x = 6","help":"This practises equations with x on both sides. Ask your child to get all the x terms on one side first."},{"t":"A line passes through (2, 3) and (6, 11). What is its slope?","a":"2","help":"This practises slope. Ask how much y went up and how much x went up, then how to compare them."},{"t":"In y = −3x + 7, what happens to y when x goes up by 1?","a":"It goes down 3","help":"This practises reading slope from an equation. Ask your child to try x = 1 and x = 2 and see how y changes."},{"t":"A line has slope 3 and passes through (0, 2). Which equation is it?","a":"y = 3x + 2","help":"This practises writing a line’s equation. Ask which number is the slope and where the line crosses the y-axis."}]},{"name":"Right triangles","grade":8,"qs":[{"t":"Legs of 3 and 4. Write the hypotenuse.","a":"5","help":"This practises the Pythagorean theorem. Ask your child to square both legs, add them, then find what number squared gives that total."},{"t":"Legs of 6 and 8. What is the hypotenuse?","a":"10","help":"This practises the Pythagorean theorem. Ask why adding the two legs is not the same as using the theorem."},{"t":"Which set of three sides makes a right triangle?","a":"5, 12, 13","help":"This practises testing for a right triangle. Ask your child to square all three numbers and compare."},{"t":"A 13-foot ladder, foot 5 feet from a wall. How high does it reach?","a":"12","help":"This practises finding a missing leg. Ask which side is the ladder, and whether you add or subtract the squares."},{"t":"A TV is 12 inches tall and 16 wide. Write its diagonal.","a":"20","help":"This practises the Pythagorean theorem. Ask your child to draw the screen and its diagonal, and say which side is the longest."}]}];
+const gl = g => g === 0 ? 'Kindergarten' : 'Grade ' + g;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
+let seed = 12081;
+const rnd = () => (seed = (seed * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff;
+const newPin = () => String(1000 + Math.floor(rnd() * 9000));
+let nextId = 1;
+const kid = (name, grade) => ({ id: nextId++, name, grade, pin: newPin(), on: true, work: [] });
+// ---------- dates (local days, never UTC) ----------
+const day0 = d => new Date(d.getFullYear(), d.getMonth(), d.getDate());
+const TODAY = day0(new Date());
+const addDays = (d, n) => new Date(d.getFullYear(), d.getMonth(), d.getDate() + n);
+const WEEK_END = addDays(TODAY, 6); // the next 7 days, today included
+const fmt = d => d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
+const toVal = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+const fromVal = v => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(v || ''); return m ? new Date(+m[1], +m[2] - 1, +m[3]) : null; };
+const DEFAULT_DUE = addDays(TODAY, 3);
+function status(a) {
+  if (a.done) return a.doneOn > a.due ? { cls: 'wait', t: 'Turned in late' } : { cls: 'on', t: 'Done' };
+  if (a.due < TODAY) { const n = Math.round((TODAY - a.due) / 864e5); return { cls: 'late', t: 'Late · ' + n + ' day' + (n === 1 ? '' : 's') }; }
+  if (+a.due === +TODAY) return { cls: 'due', t: 'Due today' };
+  return { cls: 'due', t: 'Due ' + fmt(a.due) };
+}
+const setsFor = g => SETS.map((s, i) => ({ s, i })).filter(x => x.s.grade === g);
+
+// Pretend a student did a set: mostly right, some hints, a few misses.
+function pretendDo(a) {
+  const k = a.kid, base = 0.55 + rnd() * 0.35;
+  a.res = SETS[a.set].qs.map(() => { const hint = rnd() < 0.3; return { ok: rnd() < base + (hint ? 0.1 : 0), hint }; });
+  a.done = true; a.doneOn = a.doneOn || TODAY;
+}
+function assign(k, set, by, due, group) {
+  const a = { kid: k, set, by, due: due || DEFAULT_DUE, group: group || '', done: false, doneOn: null, res: null, open: false };
+  k.work.unshift(a); return a;
+}
+
+// ---------- made-up people ----------
+const family = [kid('Jordan', 1), kid('Amara', 4)];
+const did = (a, daysAgo) => { a.doneOn = addDays(TODAY, -daysAgo); pretendDo(a); return a; };
+did(assign(family[0], 2, 'Parent', addDays(TODAY, -5)), 6);
+assign(family[0], 3, 'Parent', addDays(TODAY, 2));
+did(assign(family[1], 9, 'Parent', addDays(TODAY, -3)), 2);
+assign(family[1], 8, 'Teacher', addDays(TODAY, -1));
+const klass = ['Leo', 'Priya', 'Sam', 'Nia', 'Diego', 'Hana', 'Omar', 'Grace', 'Mateo', 'Zara', 'Kofi', 'Lily', 'Ravi', 'Ella', 'Malik'].map(n => kid(n, 3));
+// Everyone did "Fractions" last week; a few turned it in late.
+klass.forEach((k, i) => did(assign(k, 7, 'Teacher', addDays(TODAY, -6)), i % 5 === 3 ? 4 : 8));
+// "What multiplication means" was due two days ago: the first eight finished it, the rest are late.
+klass.forEach((k, i) => { const a = assign(k, 6, 'Teacher', addDays(TODAY, -2)); if (i < 8) did(a, 3); });
+klass[5].on = false;
+
+// ---------- the developer account (made-up children only) ----------
+let mine = [], loggedIn = false, loginMsg = '', saveNote = '', dbRef = null, saving = Promise.resolve();
+const packKid = k => ({ id: k.id, name: k.name, grade: k.grade, pin: k.pin, on: k.on,
+  work: k.work.map(a => ({ set: a.set, by: a.by, due: toVal(a.due), group: a.group, done: a.done, doneOn: a.doneOn ? toVal(a.doneOn) : null, res: a.res })) });
+function unpackKid(o) {
+  if (!o || typeof o.name !== 'string') return null;
+  const k = { id: nextId++, name: String(o.name).slice(0, 20), grade: Math.min(8, Math.max(0, +o.grade || 0)), pin: String(o.pin || newPin()).slice(0, 4), on: o.on !== false, work: [] };
+  const yearAgo = addDays(TODAY, -365);
+  (Array.isArray(o.work) ? o.work : []).forEach(w => {
+    if (!SETS[w.set]) return;
+    const d = fromVal(w.doneOn) || fromVal(w.due); if (d && d < yearAgo) return; // results older than one school year are deleted
+    const res = Array.isArray(w.res) && w.res.length === 5 ? w.res.map(x => ({ ok: !!(x && x.ok), hint: !!(x && x.hint) })) : null;
+    k.work.push({ kid: k, set: +w.set, by: w.by === 'Teacher' ? 'Teacher' : 'Parent', due: fromVal(w.due) || DEFAULT_DUE, group: String(w.group || ''),
+      done: !!(w.done && res), doneOn: fromVal(w.doneOn), res, open: false });
+  });
+  return k;
+}
+function saveMine() {
+  if (!dbRef) return;
+  const body = { kids: mine.map(packKid), savedAt: new Date().toISOString() };
+  saving = saving.then(() => dbRef.set(body)).then(() => { saveNote = 'Saved.'; }, () => { saveNote = 'Could not save just now. Your last change may not be kept.'; }).then(paintSave);
+}
+function paintSave() { const n = document.getElementById('saveNote'); if (n) n.textContent = saveNote; }
+async function openAccount() {
+  loggedIn = true; page = 'app'; role = 'mine'; mine = []; pick = null; saveNote = 'Loading your account…'; render();
+  let done = false;
+  const timer = setTimeout(() => { if (!done) { saveNote = 'Your saved children can’t be reached yet. Anything you add now may not be saved.'; paintSave(); } }, 10000);
+  try {
+    const db = await claude.use('db'), user = await claude.use('user'), id = user && await user.id();
+    if (!db || !id) throw 0;
+    dbRef = db.doc('data/users/' + id + '/multz');
+    const snap = await dbRef.get();
+    if (snap.exists) { const d = snap.data(); mine = (Array.isArray(d.kids) ? d.kids : []).map(unpackKid).filter(Boolean); }
+    saveNote = mine.length ? 'Your children are loaded. Changes save by themselves.' : 'Your account is empty. Add a child to start. Changes save by themselves.';
+  } catch (e) { dbRef = null; saveNote = 'Saving isn’t available here, so anything you add will clear when you reload.'; }
+  done = true; clearTimeout(timer);
+  if (role === 'mine') { pick = mine[0] || null; render(); }
+}
+
+let infoFor = null, delAsk = null;
+let page = 'home', role = 'parent', pick = family[0], tPick = null, classSet = 7, flash = '';
+
+function score(a) { return a.res.filter(r => r.ok).length; }
+
+function reviewList(a) {
+  const set = SETS[a.set];
+  return '<ol class="rev">' + set.qs.map((q, i) => {
+    const r = a.res[i];
+    return '<li class="' + (r.ok ? 'hit' : 'miss') + '"><span class="mk">' + (r.ok ? '✓ Right' : '✗ Missed') + '</span>' +
+      '<span class="sub">Question ' + (i + 1) + (r.hint ? ' · used a hint' : '') + '</span><div>' + esc(q.t) + '</div>' +
+      (r.ok ? '' : '<div class="sub">Right answer: <b>' + esc(q.a) + '</b></div><div class="help"><b>How to help.</b> ' + esc(q.help) + '</div>') +
+      '</li>';
+  }).join('') + '</ol>';
+}
+
+function workList(k) {
+  if (!k.work.length) return '<p class="empty">Nothing assigned yet. Pick a set above.</p>';
+  return k.work.map((a, j) => {
+    const set = SETS[a.set];
+    const st = status(a), who = (a.by === 'Parent' ? 'a parent' : 'the teacher') + (a.group ? ' to the small group “' + esc(a.group) + '”' : '');
+    if (!a.done) return '<div class="asg"><div class="top"><h3>' + esc(set.name) + '</h3><span class="tag ' + st.cls + '">' + st.t + '</span></div>' +
+      '<p class="note">' + gl(set.grade) + ' · due ' + fmt(a.due) + ' · assigned by ' + who + '</p>' +
+      '<div class="row"><button class="btn small" data-act="pretend" data-k="' + k.id + '" data-j="' + j + '">Pretend ' + esc(k.name) + ' did it</button></div></div>';
+    const sc = score(a), hints = a.res.filter(r => r.hint).length;
+    return '<div class="asg"><div class="top"><h3>' + esc(set.name) + '</h3><span class="tag ' + st.cls + '">' + st.t + '</span><span class="score">' + sc + ' of 5</span></div>' +
+      '<div class="meter"><i style="width:' + sc * 20 + '%"></i></div>' +
+      '<p class="note">' + gl(set.grade) + ' · due ' + fmt(a.due) + ', done ' + fmt(a.doneOn) + ' · ' + (5 - sc) + ' missed · ' + hints + ' hint' + (hints === 1 ? '' : 's') + ' used · assigned by ' + who + '</p>' +
+      '<div class="row"><button class="btn small" data-act="toggle" data-k="' + k.id + '" data-j="' + j + '" aria-expanded="' + a.open + '">' + (a.open ? 'Hide answers' : 'See every question') + '</button></div>' +
+      (a.open ? reviewList(a) : '') + '</div>';
+  }).join('');
+}
+
+function accountBox(k) {
+  return '<div class="row">' +
+    '<span>PIN <span class="pin">' + k.pin + '</span></span>' +
+    '<button class="btn small" data-act="pin" data-k="' + k.id + '">Make a new PIN</button>' +
+    '<button class="btn small" data-act="onoff" data-k="' + k.id + '">' + (k.on ? 'Pause account' : 'Turn account back on') + '</button></div>' +
+    '<p class="note">' + (k.on ? 'Account is on. ' + esc(k.name) + ' logs in with a first name and this PIN.' : 'Paused. ' + esc(k.name) + ' cannot log in until you turn it back on.') + '</p>' +
+    '<div class="row"><button class="btn small" data-act="info" data-k="' + k.id + '" aria-expanded="' + (infoFor === k) + '">' + (infoFor === k ? 'Hide ' + esc(k.name) + '’s information' : 'See ' + esc(k.name) + '’s information') + '</button>' +
+    '<button class="btn small danger" data-act="delask" data-k="' + k.id + '">Delete ' + esc(k.name) + '</button></div>' +
+    (delAsk === k ? '<div class="ask" role="alert"><b>Delete ' + esc(k.name) + ' for good?</b><p class="note" style="color:inherit">This removes ' + esc(k.name) + '’s name, grade, PIN, every set and every answer. It cannot be undone.</p>' +
+      '<div class="row"><button class="btn small dangerfill" data-act="delete" data-k="' + k.id + '">Yes, delete everything</button><button class="btn small" data-act="delcancel">Cancel</button></div></div>' : '') +
+    (infoFor === k ? infoBox(k) : '');
+}
+function infoBox(k) {
+  const done = k.work.filter(a => a.done);
+  return '<div class="info"><h3>Everything Multz keeps about ' + esc(k.name) + '</h3><dl>' +
+    '<dt>Name</dt><dd>' + esc(k.name) + ' (first name or nickname only)</dd><dt>Grade</dt><dd>' + gl(k.grade) + '</dd><dt>PIN</dt><dd><span class="pin">' + esc(k.pin) + '</span></dd>' +
+    '<dt>Account</dt><dd>' + (k.on ? 'On' : 'Paused') + '</dd>' +
+    '<dt>Sets given</dt><dd>' + (k.work.length ? k.work.map(a => esc(SETS[a.set].name) + ' (due ' + fmt(a.due) + (a.group ? ', group “' + esc(a.group) + '”' : '') + ')').join('; ') : 'None') + '</dd>' +
+    '<dt>Answers</dt><dd>' + (done.length ? done.map(a => esc(SETS[a.set].name) + ': ' + a.res.map((x, i) => 'Q' + (i + 1) + ' ' + (x.ok ? 'right' : 'missed') + (x.hint ? ' with a hint' : '')).join(', ')).join('<br>') : 'None yet') + '</dd></dl>' +
+    '<p class="note">That is all. Multz never asks for a last name, birthday, photo, address, phone, email or location. Results older than one school year are deleted.</p></div>';
+}
+
+function assignBox(k, who) {
+  const opts = setsFor(k.grade).map(x => '<option value="' + x.i + '">' + esc(x.s.name) + '</option>').join('');
+  return '<div class="form"><div><label for="as-' + k.id + '">Assign a set (' + gl(k.grade) + ')</label><select id="as-' + k.id + '">' + opts + '</select></div>' +
+    dueField('du-' + k.id) + '<div><button class="btn pri" data-act="assign" data-k="' + k.id + '" data-by="' + who + '">Assign it</button></div></div>';
+}
+
+function dueField(id) {
+  return '<div><label for="' + id + '">Due</label><input type="date" id="' + id + '" value="' + toVal(DEFAULT_DUE) + '" min="' + toVal(TODAY) + '"></div>';
+}
+const readDue = id => { const d = fromVal(document.getElementById(id).value); return d && d >= TODAY ? d : null; };
+
+// ---------- due this week and late ----------
+function weekBox(kids, showName) {
+  const open = [];
+  kids.forEach(k => k.work.forEach(a => { if (!a.done) open.push(a); }));
+  const late = open.filter(a => a.due < TODAY).sort((x, y) => x.due - y.due);
+  const soon = open.filter(a => a.due >= TODAY && a.due <= WEEK_END).sort((x, y) => x.due - y.due);
+  const li = a => '<li><b>' + (showName ? esc(a.kid.name) + '</b> · ' : '') + esc(SETS[a.set].name) + (showName ? '' : '</b>') +
+    '<span class="tag ' + status(a).cls + '">' + status(a).t + '</span>' + (showName ? '' : '<span class="sub">' + esc(a.kid.name) + '</span>') + '</li>';
+  const col = (title, list, bad, none) => '<div><h3><span class="n' + (bad && list.length ? ' bad' : '') + '">' + list.length + '</span> ' + title + '</h3>' +
+    (list.length ? '<ul class="dl">' + list.slice(0, 12).map(li).join('') + '</ul>' + (list.length > 12 ? '<p class="note">and ' + (list.length - 12) + ' more</p>' : '') : '<p class="empty">' + none + '</p>') + '</div>';
+  return '<section class="card" style="margin-top:24px"><h2>This week</h2><p class="note">Today is ' + fmt(TODAY) + '. Due soon means the next 7 days, through ' + fmt(WEEK_END) + '.</p><div class="wk">' +
+    col('late', late, true, 'Nothing is late.') + col('due in the next 7 days', soon, false, 'Nothing else is due in the next 7 days.') + '</div></section>';
+}
+
+// ---------- small groups (teacher) ----------
+let groupSeq = 1;
+function groupsBox() {
+  const set = SETS[classSet], done = klass.map(k => ({ k, a: k.work.find(a => a.set === classSet && a.done) })).filter(r => r.a);
+  const sug = set.qs.map((q, i) => ({ i, q, ks: done.filter(r => !r.a.res[i].ok).map(r => r.k) })).filter(g => g.ks.length >= 2).sort((x, y) => y.ks.length - x.ks.length);
+  const opts = (list, sel) => list.map(x => '<option value="' + x.i + '"' + (x.i === sel ? ' selected' : '') + '>' + esc(x.s.name) + ' (' + gl(x.s.grade) + ')</option>').join('');
+  const review = opts(setsFor(3).concat(setsFor(2)), classSet), harder = setsFor(4).concat(setsFor(3).filter(x => x.i !== classSet));
+  const box = (key, title, sub, ks, setOpts, checkAll) => '<div class="grp"><h3>' + title + '</h3>' + (sub ? '<p class="note" style="margin-top:4px">' + sub + '</p>' : '') +
+    '<div class="ticks">' + ks.map(k => '<label><input type="checkbox" data-g="' + key + '" value="' + k.id + '"' + (!k.on ? ' disabled' : checkAll ? ' checked' : '') + '>' + esc(k.name) + (k.on ? '' : ' (paused)') + '</label>').join('') + '</div>' +
+    '<div class="form"><div><label for="gs-' + key + '">Set for this group</label><select id="gs-' + key + '">' + setOpts + '</select></div>' + dueField('gd-' + key) +
+    '<div><button class="btn pri" data-act="assigngroup" data-g="' + key + '">Assign to this group</button></div></div></div>';
+  const top = done.filter(r => score(r.a) === 5).map(r => r.k);
+  let h = '<section class="card" style="margin-top:24px"><h2>Small groups</h2><p class="note">From “' + esc(set.name) + '”. Multz groups students for you: who got everything right, and who missed the same question. Untick anyone you want to leave out, or make your own group at the bottom.</p>';
+  h += top.length ? box('top', 'Got 5 of 5 · <span style="color:var(--ok)">' + top.length + ' student' + (top.length === 1 ? '' : 's') + '</span>', 'Ready for more. Give them a harder set: Grade 4 sets are listed first.', top, opts(harder, harder[0] && harder[0].i), true)
+    : '<p class="empty">Nobody got 5 of 5 on this set yet.</p>';
+  h += sug.map(g => box(String(g.i), 'Missed question ' + (g.i + 1) + ' · <b>' + g.ks.length + ' students</b>', esc(g.q.t), g.ks, review, true)).join('');
+  if (!sug.length) h += '<p class="empty">No question was missed by two or more students in this set.</p>';
+  h += box('own', 'Make your own group', 'Tick any students you want, then give them one set.', klass, opts(setsFor(3).concat(setsFor(4), setsFor(2)), classSet), false);
+  return h + '</section>';
+}
+
+function addForm(prefix, label, fixedGrade) {
+  const teacher = prefix === 'ta';
+  const gsel = fixedGrade == null
+    ? '<div><label for="' + prefix + 'g">Grade</label><select id="' + prefix + 'g">' + [0,1,2,3,4,5,6,7,8].map(g => '<option value="' + g + '">' + gl(g) + '</option>').join('') + '</select></div>'
+    : '';
+  return '<div class="form"><div><label for="' + prefix + 'n">' + label + '</label><input id="' + prefix + 'n" autocomplete="off" placeholder="First name or nickname"></div>' + gsel + '</div>' +
+    '<label class="consent"><input type="checkbox" id="' + prefix + 'ok"><span>' + (teacher
+      ? 'My school has the parents’ permission for this student to use Multz, and I have read the <button type="button" class="linkish" data-act="privacy">privacy notice</button>.'
+      : 'I am this child’s parent or guardian, I have read the <button type="button" class="linkish" data-act="privacy">privacy notice</button>, and I give permission for Multz to keep this child’s information.') + '</span></label>' +
+    '<div class="row"><button class="btn" data-act="add" data-p="' + prefix + '"' + (fixedGrade == null ? '' : ' data-g="' + fixedGrade + '"') + '>Add</button></div>' +
+    '<p class="note">First name or nickname, grade and PIN only. Multz never asks for a last name, school, email or birthday.</p>';
+}
+
+function kidButton(k, cur) {
+  const done = k.work.filter(a => a.done), last = done[0];
+  return '<button class="kid" data-act="pick" data-k="' + k.id + '" aria-current="' + (cur === k) + '">' +
+    '<span class="av" aria-hidden="true">' + esc(k.name[0]) + '</span><span style="flex:1"><span class="nm">' + esc(k.name) + '</span><br><span class="meta">' + gl(k.grade) +
+    (last ? ' · last set ' + score(last) + ' of 5' : '') + '</span></span><span class="tag ' + (k.on ? 'on' : 'off') + '">' + (k.on ? 'On' : 'Paused') + '</span></button>';
+}
+
+function parentView() {
+  const own = role === 'mine', list = own ? mine : family, k = list.includes(pick) ? pick : null;
+  return (own ? '<div class="row" style="margin-top:0"><span class="tag on">Logged in</span><button class="btn small" data-act="logout">Log out</button><span class="note" id="saveNote" style="margin:0">' + esc(saveNote) + '</span></div>' +
+    '<p class="note">Your developer account. Use made-up names only, never a real child’s.</p>' : '') +
+    '<h1>Your children</h1><p class="lede">Set up their logins, choose what they practise and when it is due, and see which questions they missed, with a tip for helping on each one.</p>' + weekBox(list, false) +
+    '<div class="grid"><section class="card"><h2>Children</h2>' + list.map(x => kidButton(x, k)).join('') + addForm('pa', 'Add a child') + '</section>' +
+    '<section class="card" id="detail">' + (k ? '<h2>' + esc(k.name) + ' · ' + gl(k.grade) + '</h2>' + accountBox(k) + assignBox(k, 'Parent') +
+    '<div class="msg" role="status">' + esc(flash) + '</div><h2 style="margin-top:18px">Practice</h2>' + workList(k) : '<p class="empty">Add a child to start.</p>') + '</section></div>';
+}
+
+function classTable() {
+  const set = SETS[classSet], rows = klass.map(k => ({ k, a: k.work.find(a => a.set === classSet && a.done) || k.work.find(a => a.set === classSet) }));
+  const done = rows.filter(r => r.a && r.a.done);
+  const miss = set.qs.map((q, i) => done.filter(r => !r.a.res[i].ok).length);
+  const worst = done.length ? miss.indexOf(Math.max(...miss)) : -1;
+  const sopts = setsFor(3).concat(setsFor(klass[0] ? klass[0].grade : 3)).filter((x, i, a) => a.findIndex(y => y.i === x.i) === i)
+    .map(x => '<option value="' + x.i + '"' + (x.i === classSet ? ' selected' : '') + '>' + esc(x.s.name) + '</option>').join('');
+  let h = '<div class="form"><div><label for="cs">Show results for</label><select id="cs" data-act="classset">' + sopts + '</select></div>' +
+    dueField('ad') + '<div><button class="btn pri" data-act="assignall">Assign this set to the whole class</button></div></div>';
+  h += '<div class="scroll"><table class="stack"><thead><tr><th>Student</th>' + set.qs.map((_, i) => '<th class="c">Q' + (i + 1) + '</th>').join('') + '<th>Score</th></tr></thead><tbody>' +
+    rows.map(r => '<tr><td><button class="btn small" data-act="tpick" data-k="' + r.k.id + '">' + esc(r.k.name) + '</button></td>' +
+      (r.a && r.a.done ? r.a.res.map(x => '<td class="c"><span class="dot ' + (x.ok ? 'y' : 'n') + (x.hint ? ' h' : '') + '" title="' + (x.ok ? 'Right' : 'Missed') + (x.hint ? ', used a hint' : '') + '">' + (x.ok ? '✓' : '✗') + '</span></td>').join('') + '<td>' + score(r.a) + ' of 5</td>'
+        : '<td colspan="5" class="sub" data-l="Status">' + (r.a ? '<span class="tag ' + status(r.a).cls + '">' + status(r.a).t + '</span>' : 'Not assigned') + '</td><td></td>') + '</tr>').join('') + '</tbody></table></div>';
+  h += '<p class="note">✓ right · ✗ missed · an amber ring means a hint was used.</p>';
+  if (worst >= 0 && miss[worst] > 0) h += '<div class="help" style="margin-top:14px"><b>Most missed: question ' + (worst + 1) + '</b> (' + miss[worst] + ' of ' + done.length + ' students). ' + esc(set.qs[worst].t) + '<br><b>How to help.</b> ' + esc(set.qs[worst].help) + '</div>';
+  return h;
+}
+
+function teacherView() {
+  const k = tPick;
+  return '<h1>Room 12 · Grade 3</h1><p class="lede">Your class at a glance. Assign a set to everyone, a small group or one student, see what is late, and see which questions the class found hardest.</p>' + weekBox(klass, true) +
+    '<section class="card" style="margin-top:24px"><h2>Class results</h2>' + classTable() + '<div class="msg" role="status">' + esc(flash) + '</div></section>' + groupsBox() +
+    '<div class="grid"><section class="card"><h2>Students</h2>' + klass.map(x => kidButton(x, k)).join('') + addForm('ta', 'Add a student', 3) + '</section>' +
+    '<section class="card">' + (k ? '<h2>' + esc(k.name) + '</h2>' + accountBox(k) + assignBox(k, 'Teacher') + '<h2 style="margin-top:18px">Practice</h2>' + workList(k)
+      : '<p class="empty">Pick a student to manage their account, assign them a set, or see every question they answered.</p>') + '</section></div>';
+}
+
+function homeView() {
+  return '<div class="hero"><div><h1>See how your child is doing in math</h1>' +
+    '<p class="lede">Multz is the grown-ups’ side of Adze. Parents and teachers choose what a child practises, set a due date, and see every question they missed, with a tip for helping that never just gives the answer.</p>' +
+    '<div class="row"><button class="btn pri" data-act="go" data-r="parent">Try it as a parent</button><button class="btn" data-act="go" data-r="teacher">Try it as a teacher</button></div>' +
+    '<p class="note">The practice version uses made-up students only. Nothing is saved.</p></div>' +
+    '<section class="login" aria-labelledby="lh"><h2 id="lh">Log in</h2>' +
+    '<form class="form" id="loginForm" style="grid-template-columns:1fr"><div><label for="le">Email</label><input id="le" autocomplete="username" autocapitalize="none" spellcheck="false"></div>' +
+    '<div><label for="lp">Password</label><input id="lp" type="password" autocomplete="current-password"></div>' +
+    '<div class="row" style="margin-top:4px"><button class="btn pri" type="submit">Log in</button><button class="btn" type="button" disabled>Make an account</button></div>' +
+    '<div class="msg" role="status" style="color:var(--no)">' + esc(loginMsg) + '</div></form>' +
+    '<div class="soon"><b>Log-in is not open yet.</b> Accounts wait until a parent has checked the privacy rules for children with an expert. Until then, try the practice version.</div></section></div>' +
+    '<div class="feat"><section class="card"><h3>Choose the practice</h3><p>Pick a set for one child, a small group, or the whole class, and give it a due date. Students who got everything right can get a harder set.</p></section>' +
+    '<section class="card"><h3>See what is late</h3><p>One box shows what is late and what is due in the next 7 days.</p></section>' +
+    '<section class="card"><h3>Help without the answer</h3><p>Every missed question comes with the right answer and a tip for helping your child work it out.</p></section></div>';
+}
+
+function privacyView() {
+  return '<div class="prose"><h1>Privacy notice</h1><p class="lede">Multz helps parents and teachers support children who practise math on Adze.</p><div class="notice">' +
+    '<p><b>What we keep about a child:</b> their first name (or a nickname), their grade, a PIN, the sets they were given, and whether each answer was right, missed, or needed a hint.</p>' +
+    '<p><b>What we never ask for:</b> a child’s last name, birthday, photo, address, phone, email or location.</p>' +
+    '<p><b>Who can see it:</b> only the parent or teacher who added the child, and any other grown-up the parent invites. Nobody else.</p>' +
+    '<p><b>What we never do:</b> show ads, sell information, or share it with anyone.</p>' +
+    '<p><b>Permission first:</b> a parent must read this notice and give permission before their child is added. A teacher must confirm the school has the parents’ permission.</p>' +
+    '<p><b>A parent’s choices:</b> a parent can see everything we keep about their child with “See their information”, stop it at any time with Pause, and delete it all with Delete. Deleting is permanent.</p>' +
+    '<p><b>How long we keep it:</b> results are deleted after one school year unless the parent chooses to keep them.</p>' +
+    '<p><b>Questions:</b> a parent’s contact email will go here before real families can sign up.</p>' +
+    '<p>Multz is run by a young founder, and a parent handles everything that needs a grown-up.</p></div>' +
+    '<p class="note" style="margin-top:20px">This is the practice version. Its students are made up, and this notice is a draft still to be checked by a privacy expert.</p></div>';
+}
+
+function aboutView() {
+  return '<div class="prose"><h1>About Multz</h1><p class="lede">Multz is the parent and teacher app that goes with Adze. Adze is where children practise math. Multz is where the grown-ups around them see how it is going.</p>' +
+    '<h2>Who makes this</h2><p>Multz and Adze are made by a small company run by a Grade 5 student, with a parent handling everything that needs a grown-up.</p>' +
+    '<h2>Why the name</h2><p>Multiplication is repeated adding. Adze is about adding; Multz builds on it.</p>' +
+    '<h2>Why it exists</h2><p>A score on its own does not tell a parent how to help. Multz shows which questions a child missed, what the right answer was, and one question you can ask them so they work it out themselves. Teachers see the whole class, which questions were missed most, and who missed the same thing, so they can help a small group together.</p>' +
+    '<h2>What we collect</h2><p><b>Almost nothing.</b> This is a practice version filled with made-up students, and nothing you do with them is saved. The one exception is the developer account: the made-up children added there, their sets and due dates are saved online so they are still there next time. Only made-up names go in it.</p>' +
+    '<p>When real accounts arrive, Multz will ask grown-ups only for what it needs. Children are added by first name only: never a last name, school, email or birthday. Real accounts wait until a parent has checked the privacy rules for children with an expert.</p>' +
+    '<h2>Where it is up to</h2><p>Practice version 0.4. Parents and teachers can add students, make new PINs, pause accounts, assign sets with due dates, see what is late, make small groups, and review every answer. Multz and Adze are separate apps: Multz does not read a child’s answers from Adze.</p>' +
+    '<div class="integrity"><b>Adze and Multz are for learning and practice.</b> Use them to understand how something works and to help a child check their own work. Not for tests, and never to hand in work a child did not do.</div></div>';
+}
+
+const app = document.getElementById('app');
+function render() {
+  app.innerHTML = page === 'home' ? homeView() : page === 'about' ? aboutView() : page === 'privacy' ? privacyView() : role === 'teacher' ? teacherView() : parentView();
+  document.getElementById('rParent').setAttribute('aria-pressed', page === 'app' && role === 'parent');
+  document.getElementById('rTeacher').setAttribute('aria-pressed', page === 'app' && role === 'teacher');
+  document.getElementById('nHome2').setAttribute('aria-current', page === 'home' ? 'page' : 'false');
+  document.getElementById('nAbout').setAttribute('aria-current', page === 'about' ? 'page' : 'false');
+  document.getElementById('nPriv').setAttribute('aria-current', page === 'privacy' ? 'page' : 'false');
+}
+const all = () => family.concat(klass, mine);
+const byId = id => all().find(k => k.id === +id);
+
+app.addEventListener('click', e => {
+  const b = e.target.closest('[data-act]'); if (!b || b.tagName === 'SELECT') return;
+  const k = b.dataset.k ? byId(b.dataset.k) : null; flash = '';
+  switch (b.dataset.act) {
+    case 'go': page = 'app'; role = b.dataset.r; window.scrollTo(0, 0); break;
+    case 'pick': pick = k; infoFor = delAsk = null; break;
+    case 'privacy': go('privacy'); return;
+    case 'info': infoFor = infoFor === k ? null : k; break;
+    case 'delask': delAsk = k; break;
+    case 'delcancel': delAsk = null; break;
+    case 'delete': { [family, klass, mine].forEach(list => { const i = list.indexOf(k); if (i >= 0) list.splice(i, 1); });
+      if (pick === k) pick = (role === 'mine' ? mine : family)[0] || null; if (tPick === k) tPick = null;
+      infoFor = delAsk = null; flash = k.name + ' and everything about them was deleted.'; break; }
+    case 'logout': loggedIn = false; dbRef = null; mine = []; pick = family[0]; page = 'home'; role = 'parent'; loginMsg = ''; break;
+    case 'tpick': case 'tpick2': tPick = k; infoFor = delAsk = null; break;
+    case 'pin': k.pin = newPin(); flash = k.name + ' has a new PIN: ' + k.pin + '.'; break;
+    case 'onoff': k.on = !k.on; flash = k.name + (k.on ? '’s account is on again.' : '’s account is paused.'); break;
+    case 'assign': { const v = +document.getElementById('as-' + k.id).value, due = readDue('du-' + k.id);
+      if (!due) { flash = 'Pick a due date from today on.'; break; }
+      assign(k, v, b.dataset.by, due); flash = SETS[v].name + ' assigned to ' + k.name + ', due ' + fmt(due) + '.'; break; }
+    case 'assigngroup': { const g = b.dataset.g, v = +document.getElementById('gs-' + g).value, due = readDue('gd-' + g);
+      const ks = [...app.querySelectorAll('input[data-g="' + g + '"]:checked')].map(x => byId(x.value)).filter(Boolean);
+      if (!due) { flash = 'Pick a due date from today on.'; break; }
+      if (!ks.length) { flash = 'Tick at least one student for the group.'; break; }
+      const name = g === 'top' ? 'Got 5 of 5' : g === 'own' ? 'Your group ' + groupSeq++ : 'Missed question ' + (+g + 1);
+      ks.forEach(x => assign(x, v, 'Teacher', due, name));
+      flash = SETS[v].name + ' assigned to ' + ks.map(x => x.name).join(', ') + ', due ' + fmt(due) + '.'; break; }
+    case 'pretend': pretendDo(k.work[+b.dataset.j]); break;
+    case 'toggle': { const a = k.work[+b.dataset.j]; a.open = !a.open; break; }
+    case 'assignall': { const due = readDue('ad'); if (!due) { flash = 'Pick a due date from today on.'; break; }
+      let n = 0; klass.forEach(x => { if (x.on && !x.work.some(a => a.set === classSet && !a.done)) { assign(x, classSet, 'Teacher', due); n++; } });
+      flash = n ? SETS[classSet].name + ' assigned to ' + n + ' student' + (n === 1 ? '' : 's') + ', due ' + fmt(due) + '. Paused accounts were skipped.' : 'Everyone already has this set waiting.'; break; }
+    case 'add': { const p = b.dataset.p, inp = document.getElementById(p + 'n'), name = inp.value.trim().split(/\s+/)[0];
+      if (!name) { inp.focus(); return; }
+      const ok = document.getElementById(p + 'ok');
+      if (!ok.checked) { flash = 'Please read the privacy notice and tick the permission box first.'; ok.focus(); ok.closest('label').classList.add('flash'); const m = app.querySelector('.msg'); if (m) m.textContent = flash; return; }
+      const g = b.dataset.g != null ? +b.dataset.g : +document.getElementById(p + 'g').value, nk = kid(name.slice(0, 20), g);
+      if (p === 'pa') { (role === 'mine' ? mine : family).push(nk); pick = nk; } else { klass.push(nk); tPick = nk; }
+      flash = nk.name + ' added. Their PIN is ' + nk.pin + '.'; break; }
+  }
+  if (role === 'mine' && page === 'app' && !['pick', 'toggle', 'logout', 'info', 'delask', 'delcancel'].includes(b.dataset.act)) saveMine();
+  render();
+});
+app.addEventListener('submit', e => {
+  if (e.target.id !== 'loginForm') return;
+  e.preventDefault();
+  const em = document.getElementById('le').value.trim().toLowerCase(), pw = document.getElementById('lp').value.trim();
+  loginMsg = 'Log-in is not open yet. Try the practice version for now.'; render();
+});
+app.addEventListener('change', e => { if (e.target.id === 'cs') { classSet = +e.target.value; flash = ''; render(); } });
+const go = (pg, rl) => { page = pg; if (rl) role = rl; flash = ''; render(); window.scrollTo(0, 0); };
+document.getElementById('rParent').addEventListener('click', () => { if (!family.includes(pick)) pick = family[0]; go('app', 'parent'); });
+document.getElementById('rTeacher').addEventListener('click', () => go('app', 'teacher'));
+document.getElementById('nHome').addEventListener('click', () => go(loggedIn ? 'app' : 'home', loggedIn ? 'mine' : null));
+document.getElementById('nHome2').addEventListener('click', () => go(loggedIn ? 'app' : 'home', loggedIn ? 'mine' : null));
+document.getElementById('nAbout').addEventListener('click', () => go('about'));
+document.getElementById('nPriv').addEventListener('click', () => go('privacy'));
+document.getElementById('fPriv').addEventListener('click', () => go('privacy'));
+render();
+}
+</script>
+<script>if('serviceWorker' in navigator&&(location.protocol==='https:'||location.hostname==='localhost'))navigator.serviceWorker.register('sw.js').catch(()=>{});</script>
+</body>
+</html>
