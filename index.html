@@ -261,17 +261,27 @@ function accountBox(k) {
     '<button class="btn small" data-act="pin" data-k="' + k.id + '">Make a new PIN</button>' +
     '<button class="btn small" data-act="onoff" data-k="' + k.id + '">' + (k.on ? 'Pause account' : 'Turn account back on') + '</button></div>' +
     '<p class="note">' + (k.on ? 'Account is on. ' + esc(k.name) + ' logs in with a first name and this PIN.' : 'Paused. ' + esc(k.name) + ' cannot log in until you turn it back on.') + '</p>' +
+    '<div class="info" style="margin-top:10px"><b>Adze login code:</b> <span class="pin">' + esc(adzeCode(k)) + '</span>' +
+    '<p class="note">' + esc(k.name) + ' types this into Adze to log in. Making a new PIN makes a new code, and pausing the account stops the old one working in Multz’s records.</p></div>' +
     '<div class="row"><button class="btn small" data-act="info" data-k="' + k.id + '" aria-expanded="' + (infoFor === k) + '">' + (infoFor === k ? 'Hide ' + esc(k.name) + '’s information' : 'See ' + esc(k.name) + '’s information') + '</button>' +
     '<button class="btn small danger" data-act="delask" data-k="' + k.id + '">Delete ' + esc(k.name) + '</button></div>' +
     (delAsk === k ? '<div class="ask" role="alert"><b>Delete ' + esc(k.name) + ' for good?</b><p class="note" style="color:inherit">This removes ' + esc(k.name) + '’s name, grade, PIN, every set and every answer. It cannot be undone.</p>' +
       '<div class="row"><button class="btn small dangerfill" data-act="delete" data-k="' + k.id + '">Yes, delete everything</button><button class="btn small" data-act="delcancel">Cancel</button></div></div>' : '') +
     (infoFor === k ? infoBox(k) : '');
 }
+// Adze login code: NAME-GRADE-PIN-CHECK. The check letters catch typos; they are not a secret.
+const CK = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+function codeCheck(body) { let h = 7; for (const c of body) h = (h * 31 + c.charCodeAt(0)) % 1024; return CK[h >> 5] + CK[h & 31]; }
+function adzeCode(k) {
+  const nm = k.name.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 12) || 'KID';
+  const body = nm + '-' + (k.grade === 0 ? 'K' : k.grade) + '-' + k.pin;
+  return body + '-' + codeCheck(body);
+}
 function infoBox(k) {
   const done = k.work.filter(a => a.done);
   return '<div class="info"><h3>Everything Multz keeps about ' + esc(k.name) + '</h3><dl>' +
     '<dt>Name</dt><dd>' + esc(k.name) + ' (first name or nickname only)</dd><dt>Grade</dt><dd>' + gl(k.grade) + '</dd><dt>PIN</dt><dd><span class="pin">' + esc(k.pin) + '</span></dd>' +
-    '<dt>Account</dt><dd>' + (k.on ? 'On' : 'Paused') + '</dd>' +
+    '<dt>Adze login code</dt><dd><span class="pin">' + esc(adzeCode(k)) + '</span></dd><dt>Account</dt><dd>' + (k.on ? 'On' : 'Paused') + '</dd>' +
     '<dt>Sets given</dt><dd>' + (k.work.length ? k.work.map(a => esc(SETS[a.set].name) + ' (due ' + fmt(a.due) + (a.group ? ', group “' + esc(a.group) + '”' : '') + ')').join('; ') : 'None') + '</dd>' +
     '<dt>Answers</dt><dd>' + (done.length ? done.map(a => esc(SETS[a.set].name) + ': ' + a.res.map((x, i) => 'Q' + (i + 1) + ' ' + (x.ok ? 'right' : 'missed') + (x.hint ? ' with a hint' : '')).join(', ')).join('<br>') : 'None yet') + '</dd></dl>' +
     '<p class="note">That is all. Multz never asks for a last name, birthday, photo, address, phone, email or location. Results older than one school year are deleted.</p></div>';
@@ -405,7 +415,7 @@ function privacyView() {
     '<p><b>Permission first:</b> a parent must read this notice and give permission before their child is added. A teacher must confirm the school has the parents’ permission.</p>' +
     '<p><b>A parent’s choices:</b> a parent can see everything we keep about their child with “See their information”, stop it at any time with Pause, and delete it all with Delete. Deleting is permanent.</p>' +
     '<p><b>How long we keep it:</b> results are deleted after one school year unless the parent chooses to keep them.</p>' +
-    '<p><b>Questions:</b> a parent’s contact email will go here before real families can sign up.</p>' +
+    '<p><b>Questions:</b> see the full privacy policy at <a href="privacy.html">privacy.html</a>.</p>' +
     '<p>Multz is run by a young founder, and a parent handles everything that needs a grown-up.</p></div>' +
     '<p class="note" style="margin-top:20px">This is the practice version. Its students are made up, and this notice is a draft still to be checked by a privacy expert.</p></div>';
 }
@@ -415,7 +425,7 @@ function aboutView() {
     '<h2>Who makes this</h2><p>Multz and Adze are made by a small company run by a Grade 5 student, with a parent handling everything that needs a grown-up.</p>' +
     '<h2>Why the name</h2><p>Multiplication is repeated adding. Adze is about adding; Multz builds on it.</p>' +
     '<h2>Why it exists</h2><p>A score on its own does not tell a parent how to help. Multz shows which questions a child missed, what the right answer was, and one question you can ask them so they work it out themselves. Teachers see the whole class, which questions were missed most, and who missed the same thing, so they can help a small group together.</p>' +
-    '<h2>What we collect</h2><p><b>Almost nothing.</b> This is a practice version filled with made-up students, and nothing you do with them is saved. The one exception is the developer account: the made-up children added there, their sets and due dates are saved online so they are still there next time. Only made-up names go in it.</p>' +
+    '<h2>What we collect</h2><p><b>Almost nothing.</b> This is a practice version filled with made-up students, and nothing you do with them is saved. Nothing leaves your phone or computer.</p>' +
     '<p>When real accounts arrive, Multz will ask grown-ups only for what it needs. Children are added by first name only: never a last name, school, email or birthday. Real accounts wait until a parent has checked the privacy rules for children with an expert.</p>' +
     '<h2>Where it is up to</h2><p>Practice version 0.4. Parents and teachers can add students, make new PINs, pause accounts, assign sets with due dates, see what is late, make small groups, and review every answer. Multz and Adze are separate apps: Multz does not read a child’s answers from Adze.</p>' +
     '<div class="integrity"><b>Adze and Multz are for learning and practice.</b> Use them to understand how something works and to help a child check their own work. Not for tests, and never to hand in work a child did not do.</div></div>';
